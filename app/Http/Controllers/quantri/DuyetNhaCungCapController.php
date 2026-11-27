@@ -4,6 +4,7 @@ namespace App\Http\Controllers\QuanTri;
 
 use App\Http\Controllers\Controller;
 use App\Models\NhaCungCap;
+use App\Models\KiemTraHoSo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -23,12 +24,52 @@ class DuyetNhaCungCapController extends Controller
             'tuchoi'   => NhaCungCap::where('trangthaiduyet', 'tuchoi')->count(),
         ];
 
-        $danhsach = NhaCungCap::with('nguoidung')
+        $danhsach = NhaCungCap::with(['nguoidung','kiemtrahoso',])
             ->where('trangthaiduyet', $trangthai)
             ->orderByDesc('ngaytao')
             ->get();
 
         return view('quantri.nhacungcap', compact('danhsach', 'trangthai','soluong'));
+    }
+    public function capNhatKiemTra(Request $yeucau, NhaCungCap $nhacungcap)
+    {
+        if ($nhacungcap->trangthaiduyet !== 'choduyet') {
+            return back()->with('thongbao', [
+                'loai' => 'canhbao',
+                'tieude' => 'Không thể kiểm tra',
+                'noidung' => 'Hồ sơ này đã được xử lý.',
+            ]);
+        }
+
+        $kiemtra = Validator::make($yeucau->all(), [
+            'email' => 'required|in:chuakiemtra,dat,khongdat',
+            'sodienthoai' => 'required|in:chuakiemtra,dat,khongdat',
+            'diachi' => 'required|in:chuakiemtra,dat,khongdat',
+            'hinhanh' => 'required|in:chuakiemtra,dat,khongdat',
+            'noidung' => 'required|in:chuakiemtra,dat,khongdat',
+        ], [
+            'required' => 'Vui lòng chọn trạng thái cho tất cả tiêu chí.',
+            'in' => 'Trạng thái kiểm tra không hợp lệ.',
+        ]);
+
+        if ($kiemtra->fails()) {
+            return back()->with('thongbao', [
+                'loai' => 'loi',
+                'tieude' => 'Chưa lưu được kết quả',
+                'noidung' => $kiemtra->errors()->first(),
+            ]);
+        }
+
+        KiemTraHoSo::updateOrCreate(
+            ['id_nhacungcap' => $nhacungcap->id_nhacungcap],
+            $kiemtra->validated()
+        );
+
+        return back()->with('thongbao', [
+            'loai' => 'thanhcong',
+            'tieude' => 'Đã lưu kết quả kiểm tra',
+            'noidung' => 'Kết quả kiểm tra hồ sơ đã được cập nhật.',
+        ]);
     }
 
     public function duyet(Request $yeucau, NhaCungCap $nhacungcap)
@@ -42,7 +83,6 @@ class DuyetNhaCungCapController extends Controller
         }
 
         // Người bán được xác định bằng trạng thái "daduyet" trong bảng nhacungcap,
-        // vaitro của tài khoản vẫn giữ là khachhang nên người bán vẫn mua hàng được
         $nhacungcap->update([
             'trangthaiduyet' => 'daduyet',
             'lydotuchoi' => null,

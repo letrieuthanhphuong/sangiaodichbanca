@@ -159,6 +159,18 @@
             }, 400);
         }, 2000);
     });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var duLieu = document.getElementById('laravel-data');
+
+        if (!duLieu) return;
+
+        var tenCuaSo = duLieu.dataset.mocuaso;
+
+        if (tenCuaSo) {
+            moCuaSo(tenCuaSo);
+        }
+    });
 </script>
 
 </body>

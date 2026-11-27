@@ -11,8 +11,8 @@ class NhaCungCap extends Model
     const CREATED_AT = 'ngaytao';
     const UPDATED_AT = null;
     protected $fillable = [
-        'id_nguoidung', 'tencuahang', 'mota', 'diachi', 'sodienthoai', 'masothue',
-        'trangthaiduyet', 'lydotuchoi', 'id_quantri', 'ngayduyet',
+    'id_nguoidung','tencuahang','mota','diachi','sodienthoai','masothue','anhmatien',
+    'anhkhonggian', 'trangthaiduyet','lydotuchoi','id_quantri','ngayduyet',
     ];
     protected function casts(): array
     {
@@ -22,8 +22,13 @@ class NhaCungCap extends Model
     {
         return $this->belongsTo(NguoiDung::class, 'id_nguoidung', 'id_nguoidung');
     }
-        public function sanpham()
+    public function sanpham()
     {
         return $this->hasMany(SanPham::class, 'id_nhacungcap', 'id_nhacungcap');
     }
+    public function kiemtrahoso()
+    {
+        return $this->hasOne(KiemTraHoSo::class,'id_nhacungcap','id_nhacungcap');
+    }
+
 }

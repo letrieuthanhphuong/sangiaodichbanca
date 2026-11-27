@@ -7,3 +7,6 @@
     @include('xacthuc.dangky')
 </div>
 
+<div class="nencuaso" id="cuaso-otp" onclick="if (event.target === this) dongCuaSo()">
+    @include('xacthuc.otp')
+</div>
