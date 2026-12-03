@@ -1,0 +1,172 @@
+.dausanpham {
+    display: flex; 
+    justify-content: center; 
+    width: 100%;
+}
+/* Trang thanh toán */
+.trangthanhtoan {
+    width: 100%;
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+.thongtinnguoinhan {
+    background: var(--mauthe);
+    border: 1px solid #263957;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.thongtinnguoinhan h3 {
+    color: #fff;
+    font-size: 19px;
+    margin-bottom: 20px;
+}
+
+.thongtinnguoinhan label {
+    display: block;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+}
+
+.thongtinnguoinhan input {
+    width: 100%;
+    background: #0b1426;
+    color: #fff;
+    border: 1px solid #344763;
+    border-radius: 8px;
+    padding: 11px 13px;
+    outline: none;
+}
+
+.thongtinnguoinhan input:focus {
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+}
+
+.sanphamthanhtoan {
+    background: var(--mauthe);
+    border: 1px solid #263957;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.tieudecuahangthanhtoan {
+    padding: 15px 20px;
+    color: #22d3ee;
+    font-weight: 600;
+    border-bottom: 1px solid #263957;
+}
+
+.dongthanhtoan {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #263957;
+}
+
+.dongthanhtoan:last-child {
+    border-bottom: none;
+}
+
+.anhthanhtoan {
+    width: 75px;
+    height: 75px;
+    flex-shrink: 0;
+}
+
+.anhthanhtoan img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.thongtinsanphamthanhtoan {
+    flex: 1;
+    min-width: 0;
+}
+
+.tensanphamthanhtoan {
+    color: #fff;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.giathanhtoan {
+    color: #22d3ee;
+}
+
+.thanhtienmotasanpham {
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.chitietphiship {
+    padding: 15px 20px;
+    color: #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.chitietphiship strong {
+    color: #fff;
+}
+
+.tongthanhtoan {
+    background: var(--mauthe);
+    border: 1px solid #263957;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.dongtongtien {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+}
+
+.dongtongtien strong {
+    color: #fff;
+}
+
+.dongtongtien.cuoicung {
+    border-top: 1px solid #344763;
+    padding-top: 15px;
+    margin-top: 15px;
+    font-size: 19px;
+}
+
+.dongtongtien.cuoicung strong {
+    color: #ff9f43;
+    font-size: 22px;
+}
+
+@media (max-width: 576px) {
+    .dongthanhtoan {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .anhthanhtoan {
+        width: 60px;
+        height: 60px;
+    }
+
+    .thanhtienmotasanpham {
+        font-size: 13px;
+    }
+
+    .tongthanhtoan {
+        padding: 15px;
+    }
+}

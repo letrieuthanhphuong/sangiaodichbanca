@@ -241,3 +241,14 @@ a { color: inherit; text-decoration: none; }
     margin-top: 8px;
     line-height: 1.5;
 }
+
+/* Khoảng cách từ khách hàng đến cửa hàng */
+.khoangcach {
+    margin-top: 5px;
+    font-size: 13px;
+    color: #16a34a;
+}
+
+.khoangcach i {
+    margin-right: 4px;
+}

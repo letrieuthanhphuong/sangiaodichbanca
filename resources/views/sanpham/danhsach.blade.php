@@ -42,6 +42,10 @@
     {{-- Cột lọc --}}
     <aside class="col-lg-3">
         <form method="GET" action="{{ route('sanpham.danhsach') }}" id="formloc" class="cotloc">
+            {{-- Tọa độ khách hàng --}}
+            <input type="hidden" name="vido" id="vido_khachhang" value="{{ request('vido') }}">
+
+            <input type="hidden" name="kinhdo" id="kinhdo_khachhang" value="{{ request('kinhdo') }}">
             @if ($tukhoa !== '')
                 <input type="hidden" name="tukhoa" value="{{ $tukhoa }}">
             @elseif ($danhmucchon)

@@ -64,6 +64,10 @@ class DangKyNhaCungCapController extends Controller
             'masothue' => 'nullable|string|max:20',
             'mota' => 'nullable|string|max:2000',
 
+            // Tọa độ cửa hàng
+            'vido' => 'nullable|numeric|between:-90,90',
+            'kinhdo' => 'nullable|numeric|between:-180,180',
+
             // Ảnh cửa hàng: tối đa 2 MB mỗi ảnh
             'anhmatien' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'anhkhonggian' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -80,12 +84,19 @@ class DangKyNhaCungCapController extends Controller
             'anhkhonggian.image' => 'Ảnh không gian phải là hình ảnh hợp lệ.',
             'anhkhonggian.mimes' => 'Ảnh không gian chỉ được dùng JPG, JPEG, PNG hoặc WEBP.',
             'anhkhonggian.max' => 'Ảnh không gian không được vượt quá 2 MB.',
+
+            'vido.numeric' => 'Vĩ độ phải là một số hợp lệ.',
+            'vido.between' => 'Vĩ độ phải nằm trong khoảng từ -90 đến 90.',
+            'kinhdo.numeric' => 'Kinh độ phải là một số hợp lệ.',
+            'kinhdo.between' => 'Kinh độ phải nằm trong khoảng từ -180 đến 180.',
         ], [
             'tencuahang' => 'Tên cửa hàng',
             'diachi' => 'Địa chỉ',
             'sodienthoai' => 'Số điện thoại',
             'masothue' => 'Mã số thuế',
             'mota' => 'Mô tả',
+            'vido' => 'Vĩ độ',
+            'kinhdo' => 'Kinh độ',
         ]);
 
         if ($kiemtra->fails()) {

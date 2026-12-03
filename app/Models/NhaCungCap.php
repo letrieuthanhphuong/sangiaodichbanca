@@ -11,8 +11,8 @@ class NhaCungCap extends Model
     const CREATED_AT = 'ngaytao';
     const UPDATED_AT = null;
     protected $fillable = [
-    'id_nguoidung','tencuahang','mota','diachi','sodienthoai','masothue','anhmatien',
-    'anhkhonggian', 'trangthaiduyet','lydotuchoi','id_quantri','ngayduyet',
+    'id_nguoidung','tencuahang','mota','diachi','vido','kinhdo',
+    'sodienthoai','masothue','anhmatien','anhkhonggian', 'trangthaiduyet','lydotuchoi','id_quantri','ngayduyet',
     ];
     protected function casts(): array
     {

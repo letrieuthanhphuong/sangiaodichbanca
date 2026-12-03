@@ -15,7 +15,17 @@
     <div class="noidungthe">
         {{-- Trang chi tiết sản phẩm chưa làm nên tạm để # --}}
         <div class="tenca"><a href="#">{{ $ca->tensanpham }}</a></div>
-        <div class="tencuahang">{{ $ca->nhacungcap->tencuahang }}</div>
+
+        <div class="tencuahang">
+            <i class="fas fa-store"></i>{{ $ca->nhacungcap->tencuahang }}
+        </div>
+
+        @if ($ca->khoang_cach_km !== null)
+            <div class="khoangcach">
+                <i class="fas fa-location-dot"></i>Cách bạn {{ $ca->khoang_cach_km }} km
+            </div>
+        @endif
+
         <div class="giaca">{{ number_format($ca->gia, 0, ',', '.') }}đ</div>
         @auth
             <form action="{{ route('giohang.them', $ca->id_sanpham) }}" method="POST">

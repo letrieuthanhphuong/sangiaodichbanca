@@ -30,18 +30,31 @@
         </div>
     </section>
 
-    {{-- Cửa hàng uy tín: chỉ hiện nhà cung cấp đã được duyệt --}}
-    <h2 class="tieudemuc">Cửa hàng uy tín</h2>
-    <div class="row g-3">
+    {{-- Cửa hàng uy tín --}}
+    <h2 class="tieudemuc" id="muc-cua-hang">Cửa hàng uy tín</h2>
+    <div class="row g-3" id="danhsach-cuahang">
         @forelse ($cuahang as $ch)
-            <div class="col-lg-3 col-md-4 col-6">
+            <div class="col-lg-3 col-md-4 col-6 the-cua-hang">
                 <a href="{{ route('sanpham.danhsach', ['cuahang' => [$ch->id_nhacungcap]]) }}" class="thecuahang">
                     <div class="chucaidau">{{ mb_strtoupper(mb_substr($ch->tencuahang, 0, 1)) }}</div>
+
                     <div class="tencuahangthe">{{ $ch->tencuahang }}</div>
-                    <div class="diachicuahang"><i class="fas fa-location-dot"></i> {{ $ch->diachi }}</div>
+
+                    <div class="diachicuahang">
+                        <i class="fas fa-location-dot"></i> {{ $ch->diachi }}
+                    </div>
+
+                    @if ($ch->khoang_cach_km !== null)
+                        <div class="khoangcach">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Cách bạn {{ $ch->khoang_cach_km }} km
+                        </div>
+                    @endif
+
                     @if ($ch->mota)
                         <p class="motacuahang">{{ Str::limit($ch->mota, 70) }}</p>
                     @endif
+
                     <div class="soluongcuahang">{{ $ch->soluong }} sản phẩm</div>
                 </a>
             </div>
@@ -49,6 +62,26 @@
             <p class="text-secondary">Chưa có cửa hàng nào.</p>
         @endforelse
     </div>
+
+    @if ($cuahang->lastPage() > 1)
+        <nav class="phantrang" aria-label="Phân trang cửa hàng">
+            @if (! $cuahang->onFirstPage())
+                <a href="{{ $cuahang->previousPageUrl() }}#muc-cua-hang" aria-label="Trang trước">&laquo;</a>
+            @endif
+
+            @for ($i = 1; $i <= $cuahang->lastPage(); $i++)
+                @if ($i === $cuahang->currentPage())
+                    <span class="dangchon" aria-current="page">{{ $i }}</span>
+                @else
+                    <a href="{{ $cuahang->url($i) }}#muc-cua-hang">{{ $i }}</a>
+                @endif
+            @endfor
+
+            @if ($cuahang->hasMorePages())
+                <a href="{{ $cuahang->nextPageUrl() }}#muc-cua-hang" aria-label="Trang sau">&raquo;</a>
+            @endif
+        </nav>
+    @endif
 
     {{-- Cá mới đăng bán: chỉ hiện sản phẩm đã duyệt và đang bán --}}
     <h2 class="tieudemuc" id="canhmoi">Cá mới đăng bán</h2>
@@ -69,7 +102,17 @@
                     </div>
                     <div class="noidungthe">
                         <div class="tenca">{{ $ca->tensanpham }}</div>
-                        <div class="tencuahang">{{ $ca->nhacungcap->tencuahang }}</div>
+                        <div class="tencuahang">
+                            {{ $ca->nhacungcap->tencuahang }}
+                        </div>
+
+                        @if ($ca->khoang_cach_km !== null)
+                            <div class="khoangcach">
+                                <i class="fas fa-location-dot"></i>
+                                Cách bạn {{ $ca->khoang_cach_km }} km
+                            </div>
+                        @endif
+
                         <div class="giaca">{{ number_format($ca->gia, 0, ',', '.') }}đ</div>
                         @auth
                             <form action="{{ route('giohang.them', $ca->id_sanpham) }}" method="POST">

@@ -35,7 +35,7 @@
             @endif
 
             
-            <form method="POST" action="{{ route('nhacungcap.guidon') }}"enctype="multipart/form-data">
+            <form method="POST" action="{{ route('nhacungcap.guidon') }}" enctype="multipart/form-data">
                 @csrf
 
                 {{-- Tên cửa hàng --}}
@@ -53,6 +53,34 @@
                         value="{{ old('diachi', $don->diachi ?? '') }}" required>
                 </div>
                 @error('diachi')
+                    <p class="loi-otp">{{ $message }}</p>
+                @enderror
+
+                {{-- Tọa độ cửa hàng --}}
+                <div class="onhap">
+                    <button type="button" class="nutchinh" onclick="layViTriCuaHang()">
+                        <i class="fas fa-location-dot"></i>
+                        Lấy vị trí cửa hàng
+                    </button>
+
+                    <p id="thongbao-vitri" class="ghichuxacthuc">
+                        {{ $don && $don->vido !== null && $don->kinhdo !== null
+                            ? 'Đã lưu tọa độ vị trí cửa hàng.'
+                            : 'Nhấn nút để lấy tọa độ vị trí cửa hàng.' }}
+                    </p>
+
+                    <input type="hidden" name="vido" id="vido"
+                        value="{{ old('vido', $don->vido ?? '') }}">
+
+                    <input type="hidden" name="kinhdo" id="kinhdo"
+                        value="{{ old('kinhdo', $don->kinhdo ?? '') }}">
+                </div>
+
+                @error('vido')
+                    <p class="loi-otp">{{ $message }}</p>
+                @enderror
+
+                @error('kinhdo')
                     <p class="loi-otp">{{ $message }}</p>
                 @enderror
 
@@ -131,7 +159,49 @@
 
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+    // Lấy tọa độ vị trí cửa hàng
+    function layViTriCuaHang() {
+        const thongbao = document.getElementById('thongbao-vitri');
+
+        if (!navigator.geolocation) {
+            thongbao.textContent = 'Trình duyệt không hỗ trợ lấy vị trí.';
+            return;
+        }
+
+        thongbao.textContent = 'Đang lấy vị trí...';
+
+        navigator.geolocation.getCurrentPosition(
+            function (vitri) {
+                const vido = vitri.coords.latitude;
+                const kinhdo = vitri.coords.longitude;
+
+                document.getElementById('vido').value = vido;
+                document.getElementById('kinhdo').value = kinhdo;
+
+                thongbao.textContent =
+                    'Đã lấy vị trí cửa hàng thành công!';
+
+            },
+            function (loi) {
+                if (loi.code === 1) {
+                    thongbao.textContent =
+                        'Bạn chưa cấp quyền truy cập vị trí.';
+                } else if (loi.code === 2) {
+                    thongbao.textContent =
+                        'Không xác định được vị trí. Vui lòng thử lại.';
+                } else {
+                    thongbao.textContent =
+                        'Đã hết thời gian lấy vị trí. Vui lòng thử lại.';
+                }
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    }
+    document.addEventListener('DOMContentLoaded', function () {
     const form = document.querySelector('#cuaso-nhacungcap form');
 
     if (!form) return;

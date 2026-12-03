@@ -1,0 +1,401 @@
+
+/* Bong bóng chat AI luôn cố định trên màn hình */
+.nutai {
+    position: fixed !important;
+    right: 25px !important;
+    bottom: 25px !important;
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #22d3ee, #0891b2);
+    color: #0b1426;
+    font-size: 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    box-shadow: 0 5px 20px rgba(34, 211, 238, 0.4);
+    transition: 0.2s;
+}
+
+.nutai:hover {
+    transform: scale(1.08);
+}
+
+/* Khung chat AI */
+.hopchatai {
+    position: fixed;
+    right: 25px;
+    bottom: 100px;
+    width: 370px;
+    height: 500px;
+    max-height: calc(100vh - 130px);
+    background: #111d36;
+    border: 1px solid #1e2d4d;
+    border-radius: 16px;
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+.hopchatai[hidden] {
+    display: none;
+}
+
+/* Đầu khung chat */
+.dauchatai {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    background: #0b1426;
+    border-bottom: 1px solid #1e2d4d;
+}
+
+.thongtinai {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bieutuongai {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #153c55;
+    color: #22d3ee;
+    font-size: 19px;
+}
+
+.thongtinai strong {
+    display: block;
+    color: #e5edf9;
+    font-size: 15px;
+}
+
+.thongtinai small {
+    color: #8aa0c4;
+    font-size: 12px;
+}
+
+.dongchatai {
+    border: none;
+    background: transparent;
+    color: #8aa0c4;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+/* Nội dung chat */
+.noidungchatai {
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    color: #e5edf9;
+}
+
+.tinnhanai {
+    width: fit-content;
+    max-width: 90%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #1b2b47;
+    color: #e5edf9;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Khu vực nhập tin nhắn */
+.nhapchatai {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #1e2d4d;
+    background: #0b1426;
+}
+
+.nhapchatai input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    border: 1px solid #1e2d4d;
+    border-radius: 25px;
+    outline: none;
+    background: #111d36;
+    color: #e5edf9;
+}
+
+.nhapchatai input::placeholder {
+    color: #8aa0c4;
+}
+
+.nhapchatai button {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: #153c55;
+    color: #22d3ee;
+    cursor: pointer;
+}
+
+@media (max-width: 576px) {
+    .hopchatai {
+        right: 12px;
+        bottom: 85px;
+        width: calc(100% - 24px);
+        height: min(500px, calc(100vh - 110px));
+    }
+
+    .nutai {
+        right: 16px;
+        bottom: 16px;
+    }
+}
+
+/* Tin nhắn của người dùng */
+.tinnhannguoidungai {
+    align-self: flex-end;
+    max-width: 85%;
+    padding: 11px 14px;
+    border-radius: 14px 14px 3px 14px;
+    background: #0891b2;
+    color: #ffffff;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* Ảnh người dùng gửi */
+.anhchatai {
+    display: block;
+    max-width: 220px;
+    max-height: 220px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+/* Nút chọn ảnh */
+.nutanhai {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: #22d3ee;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.nutanhai:hover {
+    color: #ffffff;
+}
+
+/* Tin nhắn của trợ lý */
+.tinnhanai {
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 85%;
+    padding: 11px 14px;
+    border-radius: 14px 14px 14px 3px;
+    background: #1b2b47;
+    color: #e5edf9;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Tin nhắn của người dùng */
+.tinnhannguoidungai {
+    align-self: flex-end;
+    width: fit-content;
+    max-width: 85%;
+    padding: 11px 14px;
+    border-radius: 14px 14px 3px 14px;
+    background: #0891b2;
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Hình ảnh gửi trong cuộc trò chuyện */
+.anhchatai {
+    display: block;
+    max-width: 220px;
+    max-height: 220px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.danhsachsanphamai {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.thesanphamai {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    background: #111d36;
+    border: 1px solid #1e2d4d;
+    border-radius: 12px;
+    color: #fff;
+}
+
+.anhsanphamai {
+    width: 85px;
+    height: 85px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.thongtinsanphamai {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.thongtinsanphamai p {
+    font-size: 12px;
+    margin: 5px 0;
+}
+
+.giasanphamai {
+    color: #22d3ee;
+    font-weight: bold;
+}
+
+/* Thẻ sản phẩm là liên kết, không gạch chân */
+a.thesanphamai {
+    text-decoration: none;
+    transition: border-color 0.2s;
+}
+
+a.thesanphamai:hover {
+    border-color: #22d3ee;
+}
+
+/* Câu gợi ý mẫu khi chưa tìm */
+.goiytimkiemai {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #8aa0c4;
+    font-size: 13px;
+}
+
+.goiytimkiemai p {
+    margin: 0;
+}
+
+.chugoiyai {
+    width: fit-content;
+    max-width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #1e2d4d;
+    border-radius: 18px;
+    background: #111d36;
+    color: #e5edf9;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.chugoiyai:hover {
+    border-color: #22d3ee;
+    color: #22d3ee;
+}
+
+/* Tiêu chí AI đã hiểu */
+.tieuchiai {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chutieuchiai {
+    padding: 4px 10px;
+    border-radius: 14px;
+    background: #153c55;
+    color: #22d3ee;
+    font-size: 12px;
+}
+
+/* Câu tóm tắt kết quả và trạng thái đang tìm */
+.tomtatai,
+.dangtimai {
+    color: #e5edf9;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.dangtimai {
+    color: #8aa0c4;
+}
+
+/* Điểm phù hợp và lý do gợi ý */
+.diemphuhopai {
+    display: inline-block;
+    margin-bottom: 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #0891b2;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.lydogoiyai {
+    color: #8aa0c4;
+    font-style: italic;
+}
+
+/* Nút tìm bị khóa khi đang xử lý */
+.nhapchatai button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+/* Đảm bảo khung chat luôn nằm trong cửa sổ chat */
+.hopchatai:not([hidden]) {
+    display: flex !important;
+    position: fixed !important;
+    right: 25px !important;
+    bottom: 100px !important;
+    width: 370px;
+    height: 500px;
+    max-height: calc(100vh - 130px);
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 99998;
+}
+
+/* Nội dung tin nhắn không tràn khỏi khung */
+.noidungchatai {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}

@@ -12,6 +12,8 @@ use App\Http\Controllers\TrangChuController;
 use App\Http\Controllers\DanhSachSanPhamController;
 use App\Http\Controllers\ChiTietSanPhamController;
 use App\Http\Controllers\GioHangController;
+use App\Http\Controllers\TimKiemAIController;
+use App\Http\Controllers\ThanhToanController;
 
 Route::get('/', [TrangChuController::class, 'hienTrangChu']);
 
@@ -31,8 +33,7 @@ Route::middleware('guest')->group(function () {
 //về trang chủ và mở cửa sổ đăng nhập
 Route::get('/dangnhap', fn () => redirect('/')->with('mocuaso', 'dangnhap'))->name('login');
 
-Route::post('/dangxuat', [XacThucController::class, 'dangXuat'])
-    ->middleware('auth')->name('dangxuat');
+Route::post('/dangxuat', [XacThucController::class, 'dangXuat'])->middleware('auth')->name('dangxuat');
 
 //Khách đăng ký làm nhà cung cấp 
     Route::middleware('auth')->group(function () {
@@ -75,3 +76,8 @@ Route::get('/sanpham/{id}', [ChiTietSanPhamController::class, 'hienChiTiet'])->w
     Route::patch('/{id}', [GioHangController::class, 'capNhat'])->name('capnhat');
     Route::delete('/{id}', [GioHangController::class, 'xoa'])->name('xoa');
 });
+
+//tìm kiếm ai
+Route::post('/ai/guitinnhan', [TimKiemAIController::class, 'guiTinNhan'])->name('ai.guiTinNhan');
+//thanh toán
+Route::get('/thanhtoan', [ThanhToanController::class, 'hienThi'])->name('thanhtoan.hienthi');

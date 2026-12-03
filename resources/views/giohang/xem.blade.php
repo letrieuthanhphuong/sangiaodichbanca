@@ -64,7 +64,7 @@
             <i class="fas fa-arrow-left"></i> Tiếp tục mua hàng
         </a>
         <div>Tổng cộng: <strong>{{ number_format($tong, 0, ',', '.') }}đ</strong></div>
-        <a href="#" class="nutcam">Đặt hàng</a>
+        <a href="{{ route('thanhtoan.hienthi') }}" class="nutcam">Đặt hàng</a>
     </div>
 
 

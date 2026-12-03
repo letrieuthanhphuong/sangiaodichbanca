@@ -106,9 +106,37 @@ class DanhSachSanPhamController extends Controller
 
         $ketqua = $truyvan->get();
 
-        //Tìm theo từ khóa (có hoặc không dấu)
+        // Tìm theo từ khóa (có hoặc không dấu)
         if ($tukhoa !== '') {
             $ketqua = $this->locTheoTuKhoa($ketqua, $tukhoa);
+        }
+
+        // Lấy tọa độ khách hàng
+        $vidoKhach = $yeucau->input('vido');
+        $kinhdoKhach = $yeucau->input('kinhdo');
+
+        $coViTri = is_numeric($vidoKhach)
+            && is_numeric($kinhdoKhach)
+            && $vidoKhach >= -90 && $vidoKhach <= 90
+            && $kinhdoKhach >= -180 && $kinhdoKhach <= 180;
+
+        // Tính khoảng cách đến cửa hàng của từng sản phẩm
+        foreach ($ketqua as $sp) {
+            $sp->khoang_cach_km = null;
+
+            $ch = $sp->nhacungcap;
+
+            if ($coViTri && $ch && is_numeric($ch->vido) && is_numeric($ch->kinhdo)) {
+                $sp->khoang_cach_km = round(
+                    $this->tinhKhoangCachKm(
+                        (float) $vidoKhach,
+                        (float) $kinhdoKhach,
+                        (float) $ch->vido,
+                        (float) $ch->kinhdo
+                    ),
+                    1
+                );
+            }
         }
 
         //Phân trang
@@ -191,6 +219,29 @@ class DanhSachSanPhamController extends Controller
             'dsdanhmuc', 'danhmucchon', 'giatu', 'giaden',
             'dscuahang', 'cuahangchon', 'dsdokho', 'dokhochon'
         ));
+    }
+    // Tính khoảng cách đường chim bay bằng công thức Haversine
+    private function tinhKhoangCachKm(
+        float $vido1,
+        float $kinhdo1,
+        float $vido2,
+        float $kinhdo2
+    ): float {
+        $bankinh = 6371;
+
+        $dVido = deg2rad($vido2 - $vido1);
+        $dKinhdo = deg2rad($kinhdo2 - $kinhdo1);
+
+        $a = sin($dVido / 2) ** 2
+            + cos(deg2rad($vido1))
+            * cos(deg2rad($vido2))
+            * sin($dKinhdo / 2) ** 2;
+
+        $a = min(1, max(0, $a));
+
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        return $bankinh * $c;
     }
 
     // Lọc danh sách theo từ khóa: khớp giá tiền, hoặc khớp chữ trong tên, cửa hàng, danh mục, loại cá

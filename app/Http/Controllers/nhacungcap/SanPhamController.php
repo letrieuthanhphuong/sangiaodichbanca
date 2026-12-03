@@ -122,7 +122,7 @@ class SanPhamController extends Controller
         }
     }
 
-    // ================= DANH SÁCH =================
+    //  DANH SÁCH 
     public function danhSach(Request $yeucau)
     {
         $loc = $yeucau->query('trangthaiduyet');
@@ -140,7 +140,7 @@ class SanPhamController extends Controller
         return view('nhacungcap.sanpham.danhsach', compact('danhsach', 'loc'));
     }
 
-    // ================= THÊM =================
+    //  THÊM 
     public function them()
     {
         return view('nhacungcap.sanpham.bieumau', $this->duLieuBieuMau());
@@ -168,7 +168,7 @@ class SanPhamController extends Controller
         ]);
     }
 
-    // ================= SỬA =================
+    //  SỬA 
     public function sua($id)
     {
         return view('nhacungcap.sanpham.bieumau', $this->duLieuBieuMau($this->timSanPham($id)));
@@ -238,7 +238,7 @@ class SanPhamController extends Controller
         ]);
     }
 
-    // ================= XÓA =================
+    //  XÓA 
     public function xoa($id)
     {
         $sanpham = $this->timSanPham($id);
