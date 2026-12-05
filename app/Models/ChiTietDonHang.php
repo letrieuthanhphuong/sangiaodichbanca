@@ -12,13 +12,8 @@ class ChiTietDonHang extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'id_donhang',
-        'id_sanpham',
-        'id_nhacungcap',
-        'tensanpham',
-        'gia',
-        'soluong',
-        'thanhtien',
+        'id_donhang','id_sanpham','id_nhacungcap',
+        'tensanpham','gia','soluong','thanhtien',
     ];
 
     // Chi tiết thuộc về một đơn hàng

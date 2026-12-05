@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="{{ asset('css/giohang.css') }}">
     <link rel="stylesheet" href="{{ asset('css/chitiet.css') }}">
     <link rel="stylesheet" href="{{ asset('css/thanhtoan.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/donhang.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
@@ -41,12 +42,23 @@
                     <span>|</span>
                     <span>Hỗ trợ</span>
                     <span>|</span>
-                    <span>Chào, {{ Auth::user()->hoten }}</span>
+                    <div class="quanlytaikhoan">
+                    <button type="button" class="nuttaikhoan">
+                        Chào, {{ Auth::user()->hoten }}
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
 
-                    <form action="{{ route('dangxuat') }}" method="POST" style="display: inline; margin: 0;">
-                        @csrf
-                        <button type="submit" class="nutchu">Đăng xuất</button>
-                    </form>
+                    <div class="menutaikhoan">
+                        <a href="#">Thông tin cá nhân</a>
+                        <a href="{{ route('donhang.lichsu') }}">Đơn hàng của tôi</a>
+                        <a href="#">Đổi mật khẩu</a>
+
+                        <form action="{{ route('dangxuat') }}" method="POST">
+                            @csrf
+                            <button type="submit">Đăng xuất</button>
+                        </form>
+                    </div>
+                </div>
                 @else
                     <span>Hỗ trợ</span>
                     <span>|</span>
@@ -95,6 +107,7 @@
             <a href="{{ route('giohang.xem') }}" class="nutcam text-nowrap">
                 Giỏ hàng ({{ $sodonggio }})
             </a>
+
         </div>
     </header>
 

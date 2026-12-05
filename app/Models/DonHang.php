@@ -13,15 +13,8 @@ class DonHang extends Model
     const UPDATED_AT = 'ngaycapnhat';
 
     protected $fillable = [
-        'id_nguoidung',
-        'hotennguoinhan',
-        'sodienthoai',
-        'diachinhanhang',
-        'tongtien',
-        'phuongthucthanhtoan',
-        'trangthaithanhtoan',
-        'trangthaidonhang',
-        'magiaodich',
+        'id_nguoidung','hotennguoinhan','sodienthoai','diachinhanhang','tongtien',
+        'phivanchuyen','phuongthucthanhtoan','trangthaithanhtoan','trangthaidonhang','magiaodich',
     ];
 
     // Đơn hàng thuộc về một khách hàng

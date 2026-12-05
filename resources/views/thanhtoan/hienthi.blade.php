@@ -9,11 +9,11 @@
 </div>
 
 <div class="trangthanhtoan">
-    <form action="#" method="POST" id="formthanhtoan">
+    <form action="{{ route('thanhtoan.dathang') }}" method="POST" id="formthanhtoan">
         @csrf
 
-        <input type="hidden" name="vido" id="vido">
-        <input type="hidden" name="kinhdo" id="kinhdo">
+        <input type="hidden" name="vido" id="vido" value="{{ $vidoKhach }}">
+        <input type="hidden" name="kinhdo" id="kinhdo" value="{{ $kinhdoKhach }}">
 
         {{-- Thông tin người nhận --}}
         <div class="thongtinnguoinhan">
@@ -21,17 +21,28 @@
 
             <div class="mb-3">
                 <label for="hotennguoinhan">Họ và tên người nhận</label>
-                <input type="text" name="hotennguoinhan" id="hotennguoinhan" value="{{ $nguoidung->hoten }}" required>
+                <input type="text" name="hotennguoinhan" id="hotennguoinhan"
+                       value="{{ $nguoidung->hoten }}" required>
             </div>
 
             <div class="mb-3">
                 <label for="sodienthoai">Số điện thoại</label>
-                <input type="text" name="sodienthoai" id="sodienthoai" value="{{ $nguoidung->sodienthoai }}" required>
+                <input type="text" name="sodienthoai" id="sodienthoai"
+                       value="{{ $nguoidung->sodienthoai }}" required>
             </div>
 
             <div class="mb-0">
                 <label for="diachinhanhang">Địa chỉ nhận hàng</label>
-                <input type="text" name="diachinhanhang" id="diachinhanhang" required>
+                <input type="text" name="diachinhanhang" id="diachinhanhang"
+                       value="{{ request('diachinhanhang') }}" required>
+
+                <button type="button" class="nutvien" id="nuttinhphi"
+                    data-url="{{ route('thanhtoan.tinhphi') }}"
+                    data-trang-thanh-toan="{{ route('thanhtoan.hienthi') }}">
+                    <i class="fas fa-truck"></i> Tính phí vận chuyển
+                </button>
+
+                <div id="thongbaovitri" role="status" aria-live="polite"></div>
             </div>
         </div>
 
@@ -109,9 +120,108 @@
             </div>
         </div>
 
+        {{-- Phương thức thanh toán --}}
+        <div class="thongtinnguoinhan">
+            <h3><i class="fas fa-wallet"></i> Phương thức thanh toán</h3>
+
+            <label class="chonphuongthucthanhtoan">
+                <input type="radio" name="phuongthucthanhtoan"
+                    value="cod" checked required>
+                <span>
+                    <i class="fas fa-money-bill-wave"></i>
+                    Thanh toán khi nhận hàng (COD)
+                </span>
+            </label>
+
+            <label class="chonphuongthucthanhtoan">
+                <input type="radio" name="phuongthucthanhtoan"
+                    value="vnpay">
+                <span>
+                    <i class="fas fa-credit-card"></i>
+                    Thanh toán qua VNPay
+                </span>
+            </label>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
         <a href="{{ route('giohang.xem') }}" class="nutvien">
             <i class="fas fa-arrow-left"></i> Quay lại giỏ hàng
         </a>
+
+        <button type="submit" class="nutcam">
+            Xác nhận đặt hàng <i class="fas fa-arrow-right"></i>
+        </button>
+</div>
     </form>
 </div>
+
+<script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const diachi = document.getElementById('diachinhanhang');
+        const vido = document.getElementById('vido');
+        const kinhdo = document.getElementById('kinhdo');
+        const nuttinhphi = document.getElementById('nuttinhphi');
+        const thongbao = document.getElementById('thongbaovitri');
+
+        // Khi khách thay đổi địa chỉ, xóa tọa độ cũ
+        diachi.addEventListener('input', function () {
+            vido.value = '';
+            kinhdo.value = '';
+        });
+
+        nuttinhphi.addEventListener('click', async function () {
+            const diachinhanhang = diachi.value.trim();
+
+            if (!diachinhanhang) {
+                thongbao.textContent = 'Vui lòng nhập địa chỉ nhận hàng.';
+                return;
+            }
+
+            nuttinhphi.disabled = true;
+            thongbao.textContent = 'Đang xác định vị trí từ địa chỉ...';
+
+            try {
+                const duLieu = new FormData();
+                duLieu.append('_token', '{{ csrf_token() }}');
+                duLieu.append('diachinhanhang', diachinhanhang);
+
+                const phanHoi = await fetch(nuttinhphi.dataset.url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    body: duLieu
+                });
+
+                const ketQua = await phanHoi.json();
+
+                if (!phanHoi.ok || !ketQua.thanhcong) {
+                    throw new Error(ketQua.thongbao || 'Không thể xác định địa chỉ.');
+                }
+
+                vido.value = ketQua.vido;
+                kinhdo.value = ketQua.kinhdo;
+
+                thongbao.textContent = 'Đã xác định địa chỉ. Đang cập nhật phí vận chuyển...';
+
+                const duongdan = new URL(
+                    nuttinhphi.dataset.trangThanhToan,
+                    window.location.origin
+                );
+
+                duongdan.searchParams.set('vido', ketQua.vido);
+                duongdan.searchParams.set('kinhdo', ketQua.kinhdo);
+                duongdan.searchParams.set('diachinhanhang', diachinhanhang);
+
+                window.location.href = duongdan.toString();
+
+            } catch (loi) {
+                thongbao.textContent = loi.message;
+                nuttinhphi.disabled = false;
+            }
+        });
+    });
+
+</script>
 @endsection

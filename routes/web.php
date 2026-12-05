@@ -14,6 +14,7 @@ use App\Http\Controllers\ChiTietSanPhamController;
 use App\Http\Controllers\GioHangController;
 use App\Http\Controllers\TimKiemAIController;
 use App\Http\Controllers\ThanhToanController;
+use App\Http\Controllers\DonHangController;
 
 Route::get('/', [TrangChuController::class, 'hienTrangChu']);
 
@@ -79,5 +80,12 @@ Route::get('/sanpham/{id}', [ChiTietSanPhamController::class, 'hienChiTiet'])->w
 
 //tìm kiếm ai
 Route::post('/ai/guitinnhan', [TimKiemAIController::class, 'guiTinNhan'])->name('ai.guiTinNhan');
-//thanh toán
-Route::get('/thanhtoan', [ThanhToanController::class, 'hienThi'])->name('thanhtoan.hienthi');
+// Thanh toán
+Route::middleware('auth')->group(function () {
+    Route::get('/thanhtoan', [ThanhToanController::class, 'hienThi'])->name('thanhtoan.hienthi');
+    Route::post('/thanhtoan/tinhphi', [ThanhToanController::class, 'tinhPhi'])->name('thanhtoan.tinhphi');
+    Route::post('/thanhtoan/dathang', [ThanhToanController::class, 'datHang'])->name('thanhtoan.dathang');
+    Route::get('/thanhtoan/vnpay/ketqua', [ThanhToanController::class, 'ketQuaVNPay'])->name('thanhtoan.vnpay.ketqua');
+    Route::get('/donhang', [DonHangController::class, 'lichSu'])->name('donhang.lichsu');
+    Route::get('/donhang/{id}', [DonHangController::class, 'chiTiet'])->name('donhang.chitiet');
+});

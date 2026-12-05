@@ -252,3 +252,57 @@ a { color: inherit; text-decoration: none; }
 .khoangcach i {
     margin-right: 4px;
 }
+
+.quanlytaikhoan {
+    position: relative;
+}
+
+.nuttaikhoan {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px;
+}
+
+.nuttaikhoan i {
+    margin-left: 5px;
+}
+
+.menutaikhoan {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 190px;
+    background: #111d36;
+    border: 1px solid rgba(34, 211, 238, .3);
+    border-radius: 10px;
+    padding: 8px;
+    z-index: 9999;
+}
+
+.quanlytaikhoan:hover .menutaikhoan {
+    display: block;
+}
+
+.menutaikhoan a,
+.menutaikhoan button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    color: #fff;
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    text-align: left;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.menutaikhoan a:hover,
+.menutaikhoan button:hover {
+    background: rgba(34, 211, 238, .1);
+    color: #22d3ee;
+}

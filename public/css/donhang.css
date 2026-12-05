@@ -1,0 +1,290 @@
+/* Tiêu đề lịch sử đơn hàng */
+.tieudedonhang {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding-top: 25px;
+}
+
+/* Danh sách đơn hàng */
+.lichsudonhang {
+    width: 100%;
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 0 15px;
+    color: #fff;
+}
+
+/* Khung bao ngoài mỗi đơn hàng */
+.thedonhang {
+    width: 100%;
+    background: #111d36;
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 14px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Phần đầu đơn hàng */
+.thedonhangdau {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 22px;
+    background: #172641;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.thedonhangdau strong {
+    color: #22d3ee;
+    font-size: 17px;
+}
+
+.thedonhangdau span {
+    color: #aab8ca;
+    font-size: 14px;
+}
+
+/* Nội dung chia 3 cột */
+.thedonhangnoidung {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    padding: 20px 22px;
+}
+
+.thongtinnguoinhan,
+.thongtindonhang,
+.thaotacdonhang {
+    height: 100%;
+    min-height: 100%;
+    box-sizing: border-box;
+}
+
+/* Tiêu đề từng cột */
+.thongtinnguoinhan h3,
+.thongtindonhang h3,
+.thaotacdonhang h3 {
+    color: #22d3ee;
+    font-size: 17px;
+    margin-bottom: 18px;
+}
+
+/* Nội dung thông tin */
+.thongtinnguoinhan p,
+.thongtindonhang p {
+    color: #dce6f2;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+.thongtinnguoinhan strong,
+.thongtindonhang strong {
+    color: #fff;
+}
+
+/* Trạng thái */
+.trangthaidonhang {
+    display: inline-block;
+    color: #fbbf24 !important;
+    margin-bottom: 12px;
+}
+
+.trangthaithanhtoan {
+    display: inline-block;
+    color: #22d3ee !important;
+    margin-bottom: 12px;
+}
+
+/* Cột thao tác */
+.thaotacdonhang {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Các nút */
+.nutxemchitiet,
+.nuthuydonhang {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.nutxemchitiet {
+    background: transparent;
+    color: var(--mauxanh);
+    border: 1px solid var(--mauxanh);
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nutxemchitiet:hover {
+    background: rgba(34, 211, 238, .1);
+}
+
+.nuthuydonhang {
+    background: transparent;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+    border-radius: 8px;
+    padding: 10px 22px;
+    font-weight: 600;
+    display: inline-block;
+    width: 100%;
+    cursor: pointer;
+}
+
+.nuthuydonhang:hover {
+    background: rgba(239, 68, 68, .1);
+}
+
+.nutxemchitiet:hover {
+    background: #0e7490;
+}
+
+.nuthuydonhang:hover {
+    background: #b91c1c;
+}
+
+/* Tổng thanh toán */
+.thedonhangcuoi {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 22px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.thedonhangcuoi span {
+    color: #aab8ca;
+}
+
+.thedonhangcuoi strong {
+    color: #fb923c;
+    font-size: 20px;
+}
+
+/* Khi chưa có đơn hàng */
+.lichsudonhangtrong {
+    text-align: center;
+    padding: 50px 20px;
+    background: #111d36;
+    border-radius: 14px;
+    color: #fff;
+}
+
+.lichsudonhangtrong i {
+    font-size: 45px;
+    color: #22d3ee;
+    margin-bottom: 18px;
+}
+
+.lichsudonhangtrong p {
+    color: #aab8ca;
+}
+
+/* Giao diện điện thoại */
+@media (max-width: 768px) {
+    .thedonhangnoidung {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+/* Khung riêng cho 3 cột thông tin */
+.thongtinnguoinhan,
+.thongtindonhang,
+.thaotacdonhang {
+    min-width: 0;
+    padding: 18px;
+    background: #172641;
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+/* Tiêu đề bên trong từng khung */
+.thongtinnguoinhan h3,
+.thongtindonhang h3,
+.thaotacdonhang h3 {
+    color: #22d3ee;
+    font-size: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.nutdonhang {
+    color: var(--mauxanh);
+    border: 1px solid var(--mauxanh);
+    border-radius: 8px;
+    padding: 8px 16px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-block;
+    transition: 0.2s;
+}
+
+.nutdonhang:hover {
+    background: rgba(34, 211, 238, .1);
+    color: var(--mauxanh);
+}
+
+.chitietdonhang {
+    width: 100%;
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 0 15px;
+    color: #fff;
+}
+
+.khungchitietdonhang {
+    background: #111d36;
+    border: 1px solid rgba(34, 211, 238, .2);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.khungchitietdonhang h3 {
+    color: #22d3ee;
+    font-size: 17px;
+    margin-bottom: 18px;
+}
+
+.khungchitietdonhang p {
+    margin-bottom: 12px;
+    color: #dce6f2;
+}
+
+.sanphamchitiet {
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.sanphamchitiet h4 {
+    color: #fff;
+    font-size: 16px;
+}
+
+.tongtienchitiet {
+    color: #fb923c;
+}

@@ -170,3 +170,25 @@
         padding: 15px;
     }
 }
+.chonphuongthucthanhtoan {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+    width: 100%;
+    text-align: left !important;
+}
+
+.chonphuongthucthanhtoan input[type="radio"] {
+    display: inline-block !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    flex: 0 0 16px !important;
+}
+
+.chonphuongthucthanhtoan span {
+    display: inline-block !important;
+    text-align: left !important;
+}
