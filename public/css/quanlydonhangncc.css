@@ -1,0 +1,178 @@
+
+/* Quản lý đơn hàng nhà cung cấp */
+.quanlydonhangncc {
+    width: 100%;
+    color: var(--mauchu);
+}
+
+.thedonhangncc {
+    width: 100%;
+    background: var(--mauthe);
+    border: 1px solid var(--mauvien);
+    border-radius: 10px;
+    margin-bottom: 18px;
+    overflow: hidden;
+}
+
+.dauthedonhangncc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--mauvien);
+}
+
+.dauthedonhangncc h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.dauthedonhangncc p {
+    color: var(--mauchumo);
+    font-size: 13px;
+    margin: 0;
+}
+
+.noidungdonhangncc {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+}
+
+.cotdonhangncc {
+    padding: 18px;
+    min-width: 0;
+    border-right: 1px solid var(--mauvien);
+}
+
+.cotdonhangncc:last-child {
+    border-right: none;
+}
+
+.cotdonhangncc h4 {
+    color: var(--mauchumo);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.cotdonhangncc p {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.motasanphamdonhangncc {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--mauvien);
+}
+
+.motasanphamdonhangncc:last-child {
+    border-bottom: none;
+}
+
+.nhangiaohangncc {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nhangiaohangncc.choxacnhan {
+    color: var(--maucam);
+    background: rgba(255, 122, 26, .15);
+}
+
+.nhangiaohangncc.daxacnhan {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, .15);
+}
+
+.nhangiaohangncc.danggiao {
+    color: #facc15;
+    background: rgba(250, 204, 21, .15);
+}
+
+.nhangiaohangncc.dagiao {
+    color: #2ecc71;
+    background: rgba(46, 204, 113, .15);
+}
+
+.nhangiaohangncc.dahuy {
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, .15);
+}
+
+.thaotacdonhangncc {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 18px;
+    border-top: 1px solid var(--mauvien);
+    background: rgba(255, 255, 255, .015);
+}
+
+.nutthaotacncc {
+    border-radius: 7px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    cursor: pointer;
+}
+
+.nutxacnhanncc {
+    color: var(--mauxanh);
+    border: 1px solid var(--mauxanh);
+}
+
+.nutgiaohangncc {
+    color: var(--maucam);
+    border: 1px solid var(--maucam);
+}
+
+.nutdagiaoncc {
+    color: #2ecc71;
+    border: 1px solid #2ecc71;
+}
+
+.nutthaotacncc:hover {
+    background: rgba(34, 211, 238, .08);
+}
+
+.ghichuthaotacncc {
+    color: var(--mauchumo);
+    font-size: 13px;
+}
+
+@media (max-width: 900px) {
+    .noidungdonhangncc {
+        grid-template-columns: 1fr;
+    }
+
+    .cotdonhangncc {
+        border-right: none;
+        border-bottom: 1px solid var(--mauvien);
+    }
+
+    .cotdonhangncc:last-child {
+        border-bottom: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .dauthedonhangncc {
+        padding: 14px;
+    }
+
+    .cotdonhangncc {
+        padding: 14px;
+    }
+
+    .thaotacdonhangncc {
+        flex-wrap: wrap;
+    }
+}

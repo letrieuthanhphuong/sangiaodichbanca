@@ -71,6 +71,10 @@
 
                 <div class="hanhdongduyet">
                     @if ($sp->trangthaiduyet === 'choduyet')
+                        <button type="button" class="nutvien"
+                                onclick="moKiemTraSanPham('popup-sanpham-{{ $sp->id_sanpham }}')">
+                            <i class="fas fa-clipboard-check"></i> Kiểm tra
+                        </button>
                         <form method="POST" action="{{ route('quantri.sanpham.duyet', $sp->id_sanpham) }}"
                               data-xacnhan-tieude="Duyệt sản phẩm này?"
                               data-xacnhan-noidung="“{{ $sp->tensanpham }}” sẽ hiện trên trang chủ nếu đang bán."
@@ -90,6 +94,62 @@
                     @endif
                 </div>
             </article>
+
+            @if ($sp->trangthaiduyet === 'choduyet')
+                <div class="nenhop" id="popup-sanpham-{{ $sp->id_sanpham }}" hidden>
+                    <div class="hophoi" role="dialog" aria-modal="true">
+                        <h3>Kiểm tra sản phẩm</h3>
+                        <p>{{ $sp->tensanpham }}</p>
+
+                        <form method="POST"
+                            action="{{ route('quantri.sanpham.kiemtra', $sp->id_sanpham) }}">
+                            @csrf
+
+                            @php
+                                $ketqua = $sp->kiemtrasanpham;
+                                $tieuchi = [
+                                    'ten_sanpham' => 'Tên và thông tin sản phẩm',
+                                    'danhmuc' => 'Danh mục sản phẩm',
+                                    'gia' => 'Giá bán',
+                                    'hinhanh' => 'Hình ảnh sản phẩm',
+                                    'thongtin' => 'Thông tin mô tả và nguồn gốc',
+                                ];
+                            @endphp
+
+                            @foreach ($tieuchi as $cot => $nhan)
+                                <div class="mb-3">
+                                    <label class="form-label">{{ $nhan }}</label>
+                                    <select name="{{ $cot }}" class="form-select" required>
+                                        <option value="chuakiemtra"
+                                            {{ ($ketqua->$cot ?? 'chuakiemtra') === 'chuakiemtra' ? 'selected' : '' }}>
+                                            Chưa kiểm tra
+                                        </option>
+                                        <option value="dat"
+                                            {{ ($ketqua->$cot ?? '') === 'dat' ? 'selected' : '' }}>
+                                            Đạt
+                                        </option>
+                                        <option value="khongdat"
+                                            {{ ($ketqua->$cot ?? '') === 'khongdat' ? 'selected' : '' }}>
+                                            Không đạt
+                                        </option>
+                                    </select>
+                                </div>
+                            @endforeach
+
+                            <div class="d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-secondary"
+                                        onclick="dongKiemTraSanPham('popup-sanpham-{{ $sp->id_sanpham }}')">
+                                    Đóng
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    Lưu kết quả kiểm tra
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
         @endforeach
     </div>
 @endif
@@ -101,3 +161,22 @@
     'Sản phẩm không phù hợp với sàn',
 ]])
 @endsection
+<script>
+    function moKiemTraSanPham(id) {
+        const popup = document.getElementById(id);
+        if (popup) popup.hidden = false;
+    }
+
+    function dongKiemTraSanPham(id) {
+        const popup = document.getElementById(id);
+        if (popup) popup.hidden = true;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const idSanPham = document.getElementById('idpopupsanpham')?.value;
+
+        if (idSanPham) {
+            moKiemTraSanPham('popup-sanpham-' + idSanPham);
+        }
+    });
+</script>

@@ -13,8 +13,8 @@ class DonHang extends Model
     const UPDATED_AT = 'ngaycapnhat';
 
     protected $fillable = [
-        'id_nguoidung','hotennguoinhan','sodienthoai','diachinhanhang','tongtien',
-        'phivanchuyen','phuongthucthanhtoan','trangthaithanhtoan','trangthaidonhang','magiaodich',
+        'id_nguoidung','hotennguoinhan','sodienthoai','diachinhanhang','tongtien','phivanchuyen',
+        'phuongthucthanhtoan','trangthaithanhtoan','trangthaidonhang','magiaodich','lydohuy','ngayhuy',
     ];
 
     // Đơn hàng thuộc về một khách hàng
@@ -27,5 +27,9 @@ class DonHang extends Model
     public function chitietdonhang()
     {
         return $this->hasMany(ChiTietDonHang::class, 'id_donhang', 'id_donhang');
+    }
+    public function giaohang()
+    {
+        return $this->hasMany(Giaohang::class, 'id_donhang', 'id_donhang');
     }
 }

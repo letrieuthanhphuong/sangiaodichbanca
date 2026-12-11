@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use App\Models\Giaohang;
 
 class ThanhToanController extends Controller
 {
@@ -284,6 +285,16 @@ class ThanhToanController extends Controller
                     'magiaodich' => null,
                 ]);
 
+                // Tạo thông tin giao hàng riêng cho từng nhà cung cấp
+                foreach ($phishipcuahang as $idNhacungcap => $phiShip) {
+                    Giaohang::create([
+                        'id_donhang' => $donhang->id_donhang,
+                        'id_nhacungcap' => $idNhacungcap,
+                        'phivanchuyen' => $phiShip,
+                        'trangthaigiaohang' => 'choxacnhan',
+                    ]);
+                }
+
                 // Lưu chi tiết đơn hàng
                 foreach ($giohang as $dong) {
                     $sp = $cacSanpham->get($dong->id_sanpham);
@@ -499,6 +510,10 @@ class ThanhToanController extends Controller
                     if ($donhangKhoa->trangthaithanhtoan === 'dathanhtoan') {
                         return 'dadathanh';
                     }
+                    // Không xử lý thanh toán cho đơn hàng đã bị hủy
+                    if ($donhangKhoa->trangthaidonhang === 'dahuy') {
+                        return 'donhangdahuy';
+                    }
 
                     if ($donhangKhoa->trangthaithanhtoan !== 'chuathanhtoan') {
                         return 'khonghople';
@@ -578,6 +593,15 @@ class ThanhToanController extends Controller
                             'loai' => 'canhbao',
                             'tieude' => 'Không thể xử lý thanh toán',
                             'noidung' => 'Trạng thái đơn hàng không hợp lệ.',
+                        ]);
+                }
+
+                if ($ketQuaXuLy === 'donhangdahuy') {
+                    return redirect()->route('donhang.lichsu')
+                        ->with('thongbao', [
+                            'loai' => 'canhbao',
+                            'tieude' => 'Đơn hàng đã bị hủy',
+                            'noidung' => 'Không thể xác nhận thanh toán cho đơn hàng đã bị hủy. Nếu VNPay đã trừ tiền, vui lòng liên hệ quản trị viên để được hỗ trợ hoàn tiền.',
                         ]);
                 }
 

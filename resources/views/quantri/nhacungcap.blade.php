@@ -241,7 +241,7 @@
     'Số điện thoại hoặc địa chỉ không hợp lệ',
     'Thông tin đăng ký không chính xác',
 ]])
-
+<input type="hidden" id="idpopuphoso" value="{{ session('popuphoso') }}">
 <script>
     function moHoSoNhaCungCap(id) {
     const popup = document.getElementById(id);
@@ -251,6 +251,15 @@
         document.body.style.overflow = 'hidden';
     }
     }
+
+    // Tự mở lại popup sau khi lưu kết quả kiểm tra
+    document.addEventListener('DOMContentLoaded', function () {
+        const idNhaCungCap = document.getElementById('idpopuphoso');
+
+        if (idNhaCungCap && idNhaCungCap.value) {
+            moHoSoNhaCungCap('popup-hoso-' + idNhaCungCap.value);
+        }
+    });
 
     function dongHoSoNhaCungCap(id) {
         const popup = document.getElementById(id);

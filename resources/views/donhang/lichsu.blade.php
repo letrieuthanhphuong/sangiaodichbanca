@@ -1,3 +1,4 @@
+
 @extends('bocuc.khung')
 
 @section('tieude', 'Lịch sử đơn hàng - AquaMarket')
@@ -29,7 +30,6 @@
 
                 <div class="thedonhangnoidung">
 
-                    {{-- Cột 1: Thông tin người nhận --}}
                     <div class="thongtinnguoinhan">
                         <h3>Thông tin người nhận</h3>
 
@@ -46,7 +46,6 @@
                         </p>
                     </div>
 
-                    {{-- Cột 2: Trạng thái đơn hàng --}}
                     <div class="thongtindonhang">
                         <h3>Thông tin đơn hàng</h3>
 
@@ -62,6 +61,9 @@
                                 @case('danggiao')
                                     Đang giao hàng
                                     @break
+                                @case('dagiao')
+                                    Đã giao
+                                    @break   
                                 @case('hoanthanh')
                                     Hoàn thành
                                     @break
@@ -98,7 +100,6 @@
                         </strong>
                     </div>
 
-                    {{-- Cột 3: Các nút thao tác --}}
                     <div class="thaotacdonhang">
                         <h3>Thao tác</h3>
 
@@ -108,10 +109,48 @@
                         </a>
 
                         @if ($don->trangthaidonhang == 'choxacnhan')
-                            <button type="button" class="nuthuydonhang">
+                            <button type="button"
+                                class="nuthuydonhang"
+                                data-id="{{ $don->id_donhang }}">
                                 <i class="fas fa-times-circle"></i>
                                 Hủy đơn hàng
                             </button>
+
+                            <form action="{{ route('donhang.huy', $don->id_donhang) }}"
+                                method="POST"
+                                class="formhuydonhang"
+                                id="formhuy{{ $don->id_donhang }}"
+                                style="display: none;">
+                                @csrf
+
+                                <p>Vui lòng chọn lý do hủy đơn hàng:</p>
+
+                                <select class="lydohuychon" required>
+                                    <option value="">-- Chọn lý do --</option>
+                                    <option value="Tôi muốn đổi sản phẩm khác.">Tôi muốn đổi sản phẩm khác.</option>
+                                    <option value="Tôi đặt nhầm đơn hàng.">Tôi đặt nhầm đơn hàng.</option>
+                                    <option value="Tôi không còn nhu cầu mua nữa.">Tôi không còn nhu cầu mua nữa.</option>
+                                    <option value="Thời gian giao hàng quá lâu.">Thời gian giao hàng quá lâu.</option>
+                                    <option value="khac">Lý do khác</option>
+                                </select>
+
+                                <textarea class="lydohuykhac"
+                                    placeholder="Nhập lý do hủy đơn hàng..."
+                                    maxlength="500"
+                                    style="display: none;"></textarea>
+
+                                <input type="hidden" name="lydohuy" class="lydohuy">
+
+                                <button type="submit" class="nutxacnhanhuy">
+                                    Xác nhận hủy
+                                </button>
+
+                                <button type="button"
+                                    class="nutdonghuy"
+                                    data-id="{{ $don->id_donhang }}">
+                                    Đóng
+                                </button>
+                            </form>
                         @endif
                     </div>
 
@@ -124,6 +163,80 @@
 
             </div>
         @endforeach
+        @if ($donhang->lastPage() > 1)
+            <nav class="phantrang" aria-label="Phân trang đơn hàng">
+
+                @if ($donhang->onFirstPage())
+                    <span class="khonghoatdong">&laquo;</span>
+                @else
+                    <a href="{{ $donhang->previousPageUrl() }}">&laquo;</a>
+                @endif
+
+                @for ($i = 1; $i <= $donhang->lastPage(); $i++)
+                    @if ($i === $donhang->currentPage())
+                        <span class="dangchon" aria-current="page">{{ $i }}</span>
+                    @else
+                        <a href="{{ $donhang->url($i) }}">{{ $i }}</a>
+                    @endif
+                @endfor
+
+                @if ($donhang->hasMorePages())
+                    <a href="{{ $donhang->nextPageUrl() }}">&raquo;</a>
+                @else
+                    <span class="khonghoatdong">&raquo;</span>
+                @endif
+
+            </nav>
+        @endif
     @endif
 </div>
+
+<script>
+    // Hiển thị form hủy đơn
+    document.querySelectorAll('.nuthuydonhang').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const id = this.dataset.id;
+            document.getElementById('formhuy' + id).style.display = 'block';
+        });
+    });
+
+    // Đóng form hủy đơn
+    document.querySelectorAll('.nutdonghuy').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const id = this.dataset.id;
+            document.getElementById('formhuy' + id).style.display = 'none';
+        });
+    });
+
+    // Xử lý lý do hủy
+    document.querySelectorAll('.formhuydonhang').forEach(function(form) {
+        const select = form.querySelector('.lydohuychon');
+        const textarea = form.querySelector('.lydohuykhac');
+        const input = form.querySelector('.lydohuy');
+
+        select.addEventListener('change', function() {
+            const laLyDoKhac = this.value === 'khac';
+
+            textarea.style.display = laLyDoKhac ? 'block' : 'none';
+            textarea.required = laLyDoKhac;
+
+            if (!laLyDoKhac) {
+                textarea.value = '';
+            }
+        });
+
+        form.addEventListener('submit', function(e) {
+            if (select.value === 'khac') {
+                input.value = textarea.value.trim();
+            } else {
+                input.value = select.value;
+            }
+
+            if (!input.value) {
+                e.preventDefault();
+                alert('Vui lòng nhập lý do hủy đơn hàng.');
+            }
+        });
+    });
+</script>
 @endsection

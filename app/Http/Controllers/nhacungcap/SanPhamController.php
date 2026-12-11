@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\KiemTraSanPham;
 
 class SanPhamController extends Controller
 {
@@ -203,10 +204,22 @@ class SanPhamController extends Controller
                 || $soanhxoa > 0
                 || $soanhmoi > 0;
 
-            if ($sanpham->trangthaiduyet === 'tuchoi'
-                || ($sanpham->trangthaiduyet === 'daduyet' && $doinoidung)) {
+            if ($sanpham->trangthaiduyet === 'tuchoi') {
+                // Sản phẩm bị từ chối: gửi duyệt lại và xóa kết quả kiểm tra cũ
                 $sanpham->trangthaiduyet = 'choduyet';
                 $sanpham->lydotuchoi = null;
+
+                KiemTraSanPham::where('id_sanpham', $sanpham->id_sanpham)->delete();
+
+            } elseif ($doinoidung) {
+                // Nội dung thay đổi thì xóa kết quả kiểm tra cũ
+                KiemTraSanPham::where('id_sanpham', $sanpham->id_sanpham)->delete();
+
+                // Sản phẩm đã duyệt phải chuyển về chờ duyệt
+                if ($sanpham->trangthaiduyet === 'daduyet') {
+                    $sanpham->trangthaiduyet = 'choduyet';
+                    $sanpham->lydotuchoi = null;
+                }
             }
 
             $sanpham->save();

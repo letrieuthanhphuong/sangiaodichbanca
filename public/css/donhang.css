@@ -276,15 +276,156 @@
 }
 
 .sanphamchitiet {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
     padding: 15px 0;
-    border-bottom: 1px solid rgba(255,255,255,.1);
 }
 
-.sanphamchitiet h4 {
-    color: #fff;
-    font-size: 16px;
+.anhsanphamchitiet {
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.anhsanphamchitiet img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thongtinsanphamchitiet {
+    flex: 1;
+    min-width: 0;
 }
 
 .tongtienchitiet {
     color: #fb923c;
+}
+
+
+/* Popup hủy đơn hàng */
+.formhuydonhang {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    width: calc(100% - 36px);
+    max-width: 440px;
+    padding: 28px;
+    background: #111d36;
+    border: 1px solid rgba(34, 211, 238, 0.4);
+    border-radius: 16px;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.78),
+                0 15px 45px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+    color: #fff;
+}
+
+/* Tiêu đề popup */
+.formhuydonhang p {
+    color: #dce6f2;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 18px;
+    line-height: 1.6;
+}
+
+/* Ô chọn lý do */
+.lydohuychon {
+    width: 100%;
+    padding: 13px 14px;
+    background: #172641;
+    color: #fff;
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.lydohuychon:focus {
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+}
+
+.lydohuychon option {
+    background: #172641;
+    color: #fff;
+}
+
+/* Ô nhập lý do khác */
+.lydohuykhac {
+    width: 100%;
+    min-height: 100px;
+    margin-top: 12px;
+    padding: 13px;
+    background: #172641;
+    color: #fff;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 9px;
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.lydohuykhac:focus {
+    border-color: #22d3ee;
+}
+
+.lydohuykhac::placeholder {
+    color: #8293aa;
+}
+
+/* Nút popup */
+.nutxacnhanhuy,
+.nutdonghuy {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.nutxacnhanhuy {
+    background: #ef4444;
+    color: #fff;
+    border: 1px solid #ef4444;
+}
+
+.nutxacnhanhuy:hover {
+    background: #dc2626;
+}
+
+.nutdonghuy {
+    background: transparent;
+    color: #22d3ee;
+    border: 1px solid #22d3ee;
+}
+
+.nutdonghuy:hover {
+    background: rgba(34, 211, 238, 0.1);
+}
+
+/* Điện thoại */
+@media (max-width: 480px) {
+    .formhuydonhang {
+        padding: 22px;
+    }
+}
+
+.phantrang .khonghoatdong {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
 }

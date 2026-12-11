@@ -37,5 +37,6 @@
         <tr><th>Giới thiệu</th><td>{{ $cuahang->mota ?: '—' }}</td></tr>
         <tr><th>Được duyệt ngày</th><td>{{ $cuahang->ngayduyet?->format('d/m/Y') }}</td></tr>
     </table>
+    
 </div>
 @endsection

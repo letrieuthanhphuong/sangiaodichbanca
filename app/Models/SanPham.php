@@ -39,6 +39,10 @@ class SanPham extends Model
     {
         return $this->hasMany(SanPham::class, 'id_nhacungcap', 'id_nhacungcap');
     }
+    public function kiemtrasanpham()
+    {
+        return $this->hasOne(KiemTraSanPham::class,'id_sanpham','id_sanpham');
+    }
 
     
 }

@@ -30,5 +30,9 @@ class NhaCungCap extends Model
     {
         return $this->hasOne(KiemTraHoSo::class,'id_nhacungcap','id_nhacungcap');
     }
+    public function giaohang()
+    {
+        return $this->hasMany(Giaohang::class, 'id_nhacungcap', 'id_nhacungcap');
+    }
 
 }

@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="{{ asset('css/chung.css') }}">
     <link rel="stylesheet" href="{{ asset('css/bangdieukhien.css') }}">
     <link rel="stylesheet" href="{{ asset('css/duyet.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/donhangadmin.css') }}">
 </head>
 <body>
 <div class="khungbangdieukhien">

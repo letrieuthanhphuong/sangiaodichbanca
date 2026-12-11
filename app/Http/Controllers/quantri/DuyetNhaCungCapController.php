@@ -65,13 +65,17 @@ class DuyetNhaCungCapController extends Controller
             $kiemtra->validated()
         );
 
-        return back()->with('thongbao', [
-            'loai' => 'thanhcong',
-            'tieude' => 'Đã lưu kết quả kiểm tra',
-            'noidung' => 'Kết quả kiểm tra hồ sơ đã được cập nhật.',
+        return back()->with([
+            'thongbao' => [
+                'loai' => 'thanhcong',
+                'tieude' => 'Đã lưu kết quả kiểm tra',
+                'noidung' => 'Kết quả kiểm tra hồ sơ đã được cập nhật.',
+            ],
+            'popuphoso' => $nhacungcap->id_nhacungcap,
         ]);
     }
 
+    
     public function duyet(Request $yeucau, NhaCungCap $nhacungcap)
     {
         if ($nhacungcap->trangthaiduyet !== 'choduyet') {
@@ -82,7 +86,29 @@ class DuyetNhaCungCapController extends Controller
             ]);
         }
 
-        // Người bán được xác định bằng trạng thái "daduyet" trong bảng nhacungcap,
+        // Lấy kết quả kiểm tra hồ sơ của nhà cung cấp
+        $kiemtra = KiemTraHoSo::where(
+            'id_nhacungcap',
+            $nhacungcap->id_nhacungcap
+        )->first();
+
+        // Kiểm tra đủ 5 tiêu chí đều phải đạt
+        if (
+            !$kiemtra ||
+            $kiemtra->email !== 'dat' ||
+            $kiemtra->sodienthoai !== 'dat' ||
+            $kiemtra->diachi !== 'dat' ||
+            $kiemtra->hinhanh !== 'dat' ||
+            $kiemtra->noidung !== 'dat'
+        ) {
+            return back()->with('thongbao', [
+                'loai' => 'canhbao',
+                'tieude' => 'Chưa đủ điều kiện duyệt',
+                'noidung' => 'Cả 5 tiêu chí kiểm tra hồ sơ phải đạt trước khi duyệt cửa hàng.',
+            ]);
+        }
+
+        // Cập nhật trạng thái nhà cung cấp
         $nhacungcap->update([
             'trangthaiduyet' => 'daduyet',
             'lydotuchoi' => null,
@@ -96,6 +122,7 @@ class DuyetNhaCungCapController extends Controller
             'noidung' => 'Cửa hàng "' . $nhacungcap->tencuahang . '" đã trở thành người bán.',
         ]);
     }
+
 
     public function tuChoi(Request $yeucau, NhaCungCap $nhacungcap)
     {
