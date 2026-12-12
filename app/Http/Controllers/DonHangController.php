@@ -55,15 +55,15 @@ class DonHangController extends Controller
                     throw new \Exception('Đơn hàng không còn được phép hủy.');
                 }
 
-                // Không cho tự hủy đơn VNPay đã thanh toán
+                // VNPay đã thanh toán thì phải giữ nguyên thông tin giao dịch
                 if (
                     $donhang->phuongthucthanhtoan === 'vnpay' &&
-                    $donhang->trangthaithanhtoan === 'dathanhtoan'
+                    $donhang->trangthaithanhtoan !== 'dathanhtoan'
                 ) {
-                    throw new \Exception('Đơn hàng đã thanh toán VNPay. Vui lòng liên hệ quản trị viên để được hỗ trợ.');
+                    throw new \Exception('Trạng thái thanh toán VNPay không hợp lệ.');
                 }
-    
-                // Chỉ COD mới cần hoàn lại tồn kho khi hủy
+
+                // Chỉ hoàn lại tồn kho đối với COD
                 if ($donhang->phuongthucthanhtoan === 'cod') {
                     $chitiet = ChiTietDonHang::where('id_donhang', $id)->get();
 

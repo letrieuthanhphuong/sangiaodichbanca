@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use App\Models\Giaohang;
+use Illuminate\Support\Facades\Log;
 
 class ThanhToanController extends Controller
 {
@@ -361,6 +362,9 @@ class ThanhToanController extends Controller
 
         $vnpTxnRef = (string) $donhang->id_donhang;
         $thoiGianTao = now('Asia/Ho_Chi_Minh');
+        // Lưu thời gian tạo giao dịch để dùng khi hoàn tiền
+        $donhang->vnp_ngaytaogd = $thoiGianTao->format('YmdHis');
+        $donhang->save();
         $inputData = [
             'vnp_Version' => '2.1.0',
             'vnp_Command' => 'pay',
@@ -493,6 +497,17 @@ class ThanhToanController extends Controller
         $thanhToanThanhCong =
             ($dulieu['vnp_ResponseCode'] ?? '') === '00' &&
             ($dulieu['vnp_TransactionStatus'] ?? '') === '00';
+            if ($thanhToanThanhCong) {
+            Log::info('THONG TIN THANH TOAN GOC VNPAY', [
+                'id_donhang' => $dulieu['vnp_TxnRef'] ?? null,
+                'vnp_TxnRef' => $dulieu['vnp_TxnRef'] ?? null,
+                'vnp_TransactionNo' => $dulieu['vnp_TransactionNo'] ?? null,
+                'vnp_CreateDate' => $dulieu['vnp_CreateDate'] ?? null,
+                'vnp_Amount' => $dulieu['vnp_Amount'] ?? null,
+                'vnp_ResponseCode' => $dulieu['vnp_ResponseCode'] ?? null,
+                'vnp_TransactionStatus' => $dulieu['vnp_TransactionStatus'] ?? null,
+            ]);
+        }
 
         try {
             if ($thanhToanThanhCong) {

@@ -14,4 +14,21 @@ class LoaiCa extends Model
         'id_danhmuc', 'tenloaica', 'tenkhoahoc', 'kichthuoctruongthanh', 'nhietdo',
         'ph', 'dokhonuoi', 'tinhcach', 'moitruongsong', 'huongdansoc',
     ];
+    public function soThichNguoiDung()
+    {
+        return $this->hasMany(
+            SoThichNguoiDung::class,
+            'id_loaica',
+            'id_loaica'
+        );
+    }
+
+    public function sanPham()
+    {
+        return $this->hasMany(
+            SanPham::class,
+            'id_loaica',
+            'id_loaica'
+        );
+    }
 }

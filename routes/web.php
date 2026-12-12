@@ -63,6 +63,7 @@ Route::get('/sanpham/{id}', [ChiTietSanPhamController::class, 'hienChiTiet'])->w
     Route::post('/sanpham/{sanpham}/tuchoi', [DuyetSanPhamController::class, 'tuChoi'])->name('quantri.sanpham.tuchoi');
 
     Route::get('/donhang', [QuanLyDonHangController::class, 'danhSach'])->name('quantri.donhang');
+    Route::post('/donhang/{id}/hoantien', [QuanLyDonHangController::class, 'hoanTien'])->name('quantri.donhang.hoantien');
 });
 
 //Khu vực nhà cung cấp 
@@ -75,10 +76,11 @@ Route::get('/sanpham/{id}', [ChiTietSanPhamController::class, 'hienChiTiet'])->w
     Route::get('/sanpham/{id}/sua', [SanPhamController::class, 'sua'])->name('nhacungcap.sanpham.sua');
     Route::put('/sanpham/{id}', [SanPhamController::class, 'capNhat'])->name('nhacungcap.sanpham.capnhat');
     Route::delete('/sanpham/{id}', [SanPhamController::class, 'xoa'])->name('nhacungcap.sanpham.xoa');
-    Route::get('/donhang', [DonHangNCCController::class, 'danhSach'])->name('nhacungcap.donhang.danhsach');
 
+    Route::get('/donhang', [DonHangNCCController::class, 'danhSach'])->name('nhacungcap.donhang.danhsach');
     Route::post('/donhang/{id}/capnhatgiaohang', [DonHangNCCController::class, 'capNhatGiaoHang'])->name('nhacungcap.donhang.capnhatgiaohang');
     Route::post('/donhang/{id}/xacnhanthutien', [DonHangNCCController::class, 'xacNhanThuTien'])->name('nhacungcap.donhang.xacnhanthutien');
+    Route::post('/donhang/{id}/xacnhanhoantien', [DonHangNCCController::class, 'xacNhanHoanTien'])->name('nhacungcap.donhang.xacnhanhoantien');
 });
 
 //Giỏ hàng 

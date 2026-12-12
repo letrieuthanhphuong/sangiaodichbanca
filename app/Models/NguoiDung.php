@@ -38,4 +38,21 @@ class NguoiDung extends NguoiDungXacThuc
     {
         return $this->nhacungcap?->trangthaiduyet === 'daduyet';
     }
+    public function soThich()
+    {
+        return $this->hasMany(
+            SoThichNguoiDung::class,
+            'id_nguoidung',
+            'id_nguoidung'
+        );
+    }
+
+    public function lichSu()
+    {
+        return $this->hasMany(
+            LichSuNguoiDung::class,
+            'id_nguoidung',
+            'id_nguoidung'
+        );
+    }
 }

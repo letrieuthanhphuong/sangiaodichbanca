@@ -35,7 +35,11 @@
                     <p>Ngày đặt: {{ $don->ngaytao }}</p>
                 </div>
 
-                @if ($giaohang)
+                @if ($don->trangthaidonhang === 'dahuy')
+                    <span class="nhangiaohangncc dahuy">
+                        Đã hủy
+                    </span>
+                @elseif ($giaohang)
                     <span class="nhangiaohangncc {{ $giaohang->trangthaigiaohang }}">
                         @switch($giaohang->trangthaigiaohang)
                             @case('choxacnhan')
@@ -96,9 +100,25 @@
                         {{ strtoupper($don->phuongthucthanhtoan) }}
                     </p>
 
-                    <p>
+                   <p>
                         <strong>Trạng thái thanh toán:</strong>
-                        {{ $don->trangthaithanhtoan === 'dathanhtoan' ? 'Đã thanh toán' : 'Chưa thanh toán' }}
+                        @switch($don->trangthaithanhtoan)
+                            @case('chuathanhtoan')
+                                Chưa thanh toán
+                                @break
+                            @case('dathanhtoan')
+                                Đã thanh toán
+                                @break
+                            @case('chohoantien')
+                                Đang chờ hoàn tiền
+                                @break
+                            @case('hoantien')
+                                Đã hoàn tiền
+                                @break
+                            @case('thatbai')
+                                Thanh toán thất bại
+                                @break
+                        @endswitch
                     </p>
 
                     @if ($don->phuongthucthanhtoan === 'cod' && $giaohang)
@@ -139,7 +159,7 @@
 
             {{-- Khu vực nút thao tác --}}
             <div class="thaotacdonhangncc">
-                @if ($giaohang && $giaohang->trangthaigiaohang !== 'dahuy')
+                @if ($giaohang &&$giaohang->trangthaigiaohang !== 'dahuy' &&$don->trangthaidonhang !== 'dahuy')
                     @if (!$duocphepgiao)
                         <span class="ghichuthaotacncc">
                             Đơn hàng chưa thanh toán, chưa thể xác nhận giao hàng.
@@ -163,7 +183,7 @@
                             </button>
                         </form>
 
-                                        @elseif ($giaohang->trangthaigiaohang === 'danggiao')
+                            @elseif ($giaohang->trangthaigiaohang === 'danggiao')
                         <form action="{{ route('nhacungcap.donhang.capnhatgiaohang', $don->id_donhang) }}" method="POST">
                             @csrf
                             <input type="hidden" name="trangthaigiaohang" value="dagiao">
@@ -191,6 +211,22 @@
                             </span>
                         @endif
                     @endif
+                @endif
+                {{-- Xác nhận hoàn tiền --}}
+                @if (
+                    $giaohang &&
+                    $don->phuongthucthanhtoan === 'vnpay' &&
+                    $don->trangthaidonhang === 'dahuy' &&
+                    $don->trangthaithanhtoan === 'dathanhtoan'
+                )
+                @if ($giaohang->trangthaihoantien === 'chuaxacnhan')
+                    <form action="{{ route('nhacungcap.donhang.xacnhanhoantien', $don->id_donhang) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="nutthaotacncc nutxacnhanncc">
+                            Xác nhận hoàn tiền
+                        </button>
+                    </form>
+                @endif
                 @endif
             </div>
         </div>

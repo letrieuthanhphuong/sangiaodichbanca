@@ -14,7 +14,7 @@ class Giaohang extends Model
 
     protected $fillable = [
         'id_donhang','id_nhacungcap','phivanchuyen','trangthaigiaohang','ngayxacnhan',
-        'ngaygiaohang','ngaydagiao','lydohuy','ngayhuy','ghichu','trangthaithutien','ngaythutien',
+        'ngaygiaohang','ngaydagiao','lydohuy','ngayhuy','ghichu','trangthaithutien','ngaythutien','trangthaihoantien',
     ];
 
     public function donhang()

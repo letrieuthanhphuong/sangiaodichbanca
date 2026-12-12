@@ -87,6 +87,12 @@
                                 @case('thatbai')
                                     Thanh toán thất bại
                                     @break
+                                @case('chohoantien')
+                                    Đang chờ hoàn tiền
+                                    @break
+                                @case('hoantien')
+                                    Đã hoàn tiền
+                                    @break
                                 @default
                                     {{ $don->trangthaithanhtoan }}
                             @endswitch

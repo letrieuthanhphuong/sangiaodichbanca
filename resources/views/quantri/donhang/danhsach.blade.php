@@ -111,10 +111,37 @@
                         {{ $don->phuongthucthanhtoan === 'cod' ? 'Thanh toán khi nhận hàng' : 'VNPay' }}
                     </p>
                     <p>Trạng thái thanh toán:
-                        {{ $don->trangthaithanhtoan === 'dathanhtoan' ? 'Đã thanh toán' : 'Chưa thanh toán' }}
+                        @switch($don->trangthaithanhtoan)
+                            @case('chuathanhtoan') 
+                            Chưa thanh toán 
+                            @break
+                            @case('dathanhtoan') 
+                            Đã thanh toán 
+                            @break
+                            @case('thatbai') 
+                            Thanh toán thất bại 
+                            @break
+                            @case('chohoantien') 
+                            Chờ hoàn tiền 
+                            @break
+                            @case('hoantien') 
+                            Đã hoàn tiền thành công 
+                            @break
+                            @default {{ $don->trangthaithanhtoan }}
+                        @endswitch
                     </p>
                     <p>Phí vận chuyển: {{ number_format($don->phivanchuyen) }}đ</p>
                     <p><strong>Tổng thanh toán: {{ number_format($don->tongtien) }}đ</strong></p>
+                    @if ($don->trangthaithanhtoan === 'chohoantien')
+                        <form action="{{ route('quantri.donhang.hoantien', $don->id_donhang) }}"
+                            method="POST"
+                            onsubmit="return confirm('Bạn đã thực hiện chuyển tiền hoàn lại cho khách hàng chưa?');">
+                            @csrf
+                            <button type="submit" class="btn btn-success">
+                                Hoàn tiền
+                            </button>
+                        </form>
+                    @endif
                     @if ($don->magiaodich)
                         <p>Mã giao dịch: {{ $don->magiaodich }}</p>
                     @endif
