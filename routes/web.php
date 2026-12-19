@@ -17,6 +17,7 @@ use App\Http\Controllers\GioHangController;
 use App\Http\Controllers\TimKiemAIController;
 use App\Http\Controllers\ThanhToanController;
 use App\Http\Controllers\DonHangController;
+use App\Http\Controllers\GoiYSanPhamController;
 
 
 Route::get('/', [TrangChuController::class, 'hienTrangChu']);
@@ -48,7 +49,10 @@ Route::post('/dangxuat', [XacThucController::class, 'dangXuat'])->middleware('au
 //Xem sản phẩm 
 Route::get('/sanpham', [DanhSachSanPhamController::class, 'hienDanhSach'])->name('sanpham.danhsach');
 Route::get('/sanpham/{id}', [ChiTietSanPhamController::class, 'hienChiTiet'])->whereNumber('id')->name('sanpham.chitiet');
-
+// Gợi ý thông minh dành cho khách hàng
+Route::middleware(['auth', 'vaitro:khachhang'])->group(function () {
+    Route::get('/goiythongminh', [GoiYSanPhamController::class, 'hienThi'])->name('goiy.thongminh');
+});
 // Khu vực quản trị viên 
     Route::middleware(['auth', 'vaitro:quantri'])->prefix('quantri')->group(function () {
     Route::get('/', [TongQuanController::class, 'tongQuan'])->name('quantri.tongquan');
@@ -92,6 +96,9 @@ Route::get('/sanpham/{id}', [ChiTietSanPhamController::class, 'hienChiTiet'])->w
 });
 
 //tìm kiếm ai
+Route::get('/timkiemai', function () {
+    return view('timkiemai');
+})->name('ai.trang');
 Route::post('/ai/guitinnhan', [TimKiemAIController::class, 'guiTinNhan'])->name('ai.guiTinNhan');
 // Thanh toán
 Route::middleware('auth')->group(function () {

@@ -161,7 +161,30 @@
         <p>Chưa có đơn hàng nào.</p>
     @endforelse
 
-    {{ $donhang->links() }}
+    {{-- Phân trang đơn hàng --}}
+    @if ($donhang->lastPage() > 1)
+        <nav class="phantrang" aria-label="Phân trang đơn hàng">
+            @if ($donhang->onFirstPage())
+                <span class="disabled">&laquo;</span>
+            @else
+                <a href="{{ $donhang->previousPageUrl() }}">&laquo;</a>
+            @endif
+
+            @for ($i = 1; $i <= $donhang->lastPage(); $i++)
+                @if ($i === $donhang->currentPage())
+                    <span class="dangchon" aria-current="page">{{ $i }}</span>
+                @else
+                    <a href="{{ $donhang->url($i) }}">{{ $i }}</a>
+                @endif
+            @endfor
+
+            @if ($donhang->hasMorePages())
+                <a href="{{ $donhang->nextPageUrl() }}">&raquo;</a>
+            @else
+                <span class="disabled">&raquo;</span>
+            @endif
+        </nav>
+    @endif
 
 </div>
 

@@ -12,11 +12,7 @@ class SoThichNguoiDung extends Model
 
     public $timestamps = false;
 
-    protected $fillable = [
-        'id_nguoidung',
-        'id_loaica',
-        'mucdoquantam',
-    ];
+    protected $fillable = ['id_nguoidung','id_loaica','mucdoquantam',];
 
     public function nguoidung()
     {

@@ -5,11 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\DanhMuc;
 use App\Models\NhaCungCap;
 use App\Models\SanPham;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use App\Services\GoiYSanPhamService;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Log;
 
 class TrangChuController extends Controller
 {
-    public function hienTrangChu(Request $yeucau)
+    public function hienTrangChu(Request $yeucau,GoiYSanPhamService $goiYSanPhamService)
     {
         // Danh mục kèm số sản phẩm đang hiển thị
         $danhmuc = DanhMuc::where('trangthai', 1)
@@ -30,12 +34,50 @@ class TrangChuController extends Controller
 
         // Cá mới đăng
         $danhsachca = SanPham::hienThi()
-            ->with(['hinhanh', 'nhacungcap'])
-            ->orderByDesc('ngaytao')
-            ->orderByDesc('id_sanpham')
-            ->paginate(6)
-            ->fragment('canhmoi')
-            ->withQueryString();
+        ->with(['hinhanh', 'nhacungcap'])
+        ->orderByDesc('ngaytao')
+        ->orderByDesc('id_sanpham')
+        ->paginate(6)
+        ->fragment('canhmoi')
+        ->withQueryString();
+
+        // Lấy danh sách sản phẩm gợi ý cá nhân hóa
+        $coDuLieuCaNhanHoa = false;
+        $danhSachCaNhanHoa = collect();
+
+        if (Auth::check()) {
+            $danhSachLoaiCa = $goiYSanPhamService
+                ->layGoiYCaNhanHoa(Auth::id());
+
+            // Gom sản phẩm của các loài cá thành một danh sách
+            $danhSachSanPham = $danhSachLoaiCa
+                ->flatMap(function ($loaiCa) {
+                    return $loaiCa['sanpham'];
+                })
+                ->values();
+
+            $coDuLieuCaNhanHoa = $danhSachSanPham->isNotEmpty();
+
+            // Phân trang theo sản phẩm
+            $soLuongMoiTrang = 3;
+            $trangHienTai = LengthAwarePaginator::resolveCurrentPage('tranggoiy');
+            $tongSoSanPham = $danhSachSanPham->count();
+
+            $danhSachCaNhanHoa = new LengthAwarePaginator(
+                $danhSachSanPham
+                    ->forPage($trangHienTai, $soLuongMoiTrang)
+                    ->values(),
+                $tongSoSanPham,
+                $soLuongMoiTrang,
+                $trangHienTai,
+                [
+                    'pageName' => 'tranggoiy',
+                    'path' => $yeucau->url(),
+                    'query' => $yeucau->query(),
+                    'fragment' => 'goiy-ca-nhan',
+                ]
+            );
+        }
 
         // Lấy tọa độ khách hàng
         $vidoKhach = $yeucau->input('vido');
@@ -86,7 +128,9 @@ class TrangChuController extends Controller
         return view('trangchu', compact(
             'danhmuc',
             'cuahang',
-            'danhsachca'
+            'danhsachca',
+            'danhSachCaNhanHoa',
+            'coDuLieuCaNhanHoa'
         ));
     }
 

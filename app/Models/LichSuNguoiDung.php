@@ -12,12 +12,7 @@ class LichSuNguoiDung extends Model
 
     public $timestamps = false;
 
-    protected $fillable = [
-        'id_nguoidung',
-        'loaihanhdong',
-        'id_sanpham',
-        'tukhoa',
-    ];
+    protected $fillable = ['id_nguoidung','loaihanhdong','id_sanpham','tukhoa',];
 
     public function nguoidung()
     {

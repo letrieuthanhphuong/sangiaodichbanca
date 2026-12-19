@@ -29,6 +29,81 @@
             </div>
         </div>
     </section>
+    {{-- Gợi ý sản phẩm cá nhân hóa --}}
+    @if ($coDuLieuCaNhanHoa)
+        <section class="goiytrangchu" id="goiy-ca-nhan">
+            <h2 class="tieudemuc">Gợi ý dành riêng cho bạn</h2>
+
+            <div class="row g-4">
+                @foreach ($danhSachCaNhanHoa as $ca)
+                    @php
+                        $duongdananh = $ca->hinhanh->first()?->duongdan;
+                        $coanh = $duongdananh && file_exists(public_path($duongdananh));
+                    @endphp
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="theca">
+                            <div class="anhca">
+                                <a href="{{ route('sanpham.chitiet', $ca->id_sanpham) }}" class="anhca d-block">
+                                    @if ($coanh)
+                                        <img src="{{ asset($duongdananh) }}" alt="{{ $ca->tensanpham }}">
+                                    @endif
+                                </a>
+                            </div>
+
+                            <div class="noidungthe">
+                                <div class="tenca">{{ $ca->tensanpham }}</div>
+
+                                <div class="tencuahang">
+                                    {{ $ca->nhacungcap->tencuahang }}
+                                </div>
+
+                                <div class="giaca">
+                                    {{ number_format($ca->gia, 0, ',', '.') }}đ
+                                </div>
+
+                                @auth
+                                    <form action="{{ route('giohang.them', $ca->id_sanpham) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="nutcam w-100">Thêm vào giỏ</button>
+                                    </form>
+                                @else
+                                    <a href="#" class="nutcam" onclick="moCuaSo('dangnhap'); return false;">
+                                        Thêm vào giỏ
+                                    </a>
+                                @endauth
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Phân trang gợi ý --}}
+            @if ($danhSachCaNhanHoa->lastPage() > 1)
+                <nav class="phantrang" aria-label="Phân trang gợi ý">
+                    @if ($danhSachCaNhanHoa->onFirstPage())
+                        <span class="disabled">&laquo;</span>
+                    @else
+                        <a href="{{ $danhSachCaNhanHoa->previousPageUrl() }}#goiy-ca-nhan">&laquo;</a>
+                    @endif
+
+                    @for ($i = 1; $i <= $danhSachCaNhanHoa->lastPage(); $i++)
+                        @if ($i === $danhSachCaNhanHoa->currentPage())
+                            <span class="dangchon" aria-current="page">{{ $i }}</span>
+                        @else
+                            <a href="{{ $danhSachCaNhanHoa->url($i) }}">{{ $i }}</a>
+                        @endif
+                    @endfor
+
+                    @if ($danhSachCaNhanHoa->hasMorePages())
+                        <a href="{{ $danhSachCaNhanHoa->nextPageUrl() }}#goiy-ca-nhan">&raquo;</a>
+                    @else
+                        <span class="disabled">&raquo;</span>
+                    @endif
+                </nav>
+            @endif
+        </section>
+    @endif
 
     {{-- Cửa hàng uy tín --}}
     <h2 class="tieudemuc" id="muc-cua-hang">Cửa hàng uy tín</h2>

@@ -14,20 +14,20 @@ use App\Models\DanhMuc;
  * Tìm kiếm thông minh AquaMarket.
  * Mỗi lần khách nhập là MỘT lần tìm kiếm độc lập (không còn lịch sử trò chuyện):
  *   1. Gemini phân tích câu mô tả -> danh mục, từ khóa, giá tối đa, tiêu chí.
- *   2. Laravel lấy ứng viên thật từ MySQL (đã duyệt, còn hàng).
- *   3. Gemini chấm điểm phù hợp từng ứng viên.
+ *   2. Laravel lấy danh sách sản phẩm thật từ MySQL (đã duyệt, còn hàng).
+ *   3. Gemini chấm điểm mức độ phù hợp của từng sản phẩm.
  *   4. Laravel xác minh ID và trả danh sách đã xếp hạng.
  */
 class TimKiemAIController extends Controller
 {
-    // Số ứng viên tối đa gửi cho Gemini chấm điểm
-    private const SOUNGVIEN = 80;
+    // Số sản phẩm tối đa gửi cho Gemini chấm điểm
+    private const SOLUONGSANPHAM = 80;
 
     // Điểm phù hợp tối thiểu để hiển thị
     private const DIEMTOITHIEU = 40;
 
     // Danh mục chỉ là gợi ý: ít hơn số này thì mở rộng sang danh mục khác
-    private const SOUNGVIENTOITHIEU = 10;
+    private const SOLUONGSANPHAMTOITHIEU = 10;
 
     // Mức độ khó nuôi: số càng lớn càng khó
     private const DOKHONUOI = [
@@ -157,35 +157,35 @@ class TimKiemAIController extends Controller
     }
 
     /**
-     * Chọn ứng viên: ưu tiên danh mục Gemini nhận diện, nhưng nếu quá ít
-     * thì mở rộng sang các danh mục khác để giai đoạn 2 vẫn cứu được.
+    * Chọn sản phẩm: ưu tiên danh mục Gemini nhận diện, nhưng nếu quá ít
+    * thì mở rộng sang các danh mục khác để giai đoạn 2 vẫn có đủ dữ liệu đánh giá.
      */
-    private function chonUngVien($goc, array $tuKhoa, int $idDanhMuc)
+    private function chonSanPham($goc, array $tuKhoa, int $idDanhMuc)
     {
         if ($idDanhMuc <= 0) {
-            return $this->layTheoDoLienQuan(clone $goc, $tuKhoa, self::SOUNGVIEN);
+            return $this->layTheoDoLienQuan(clone $goc, $tuKhoa, self::SOLUONGSANPHAM);
         }
 
-        $ungVien = $this->layTheoDoLienQuan(
+        $danhSachSanPham = $this->layTheoDoLienQuan(
             (clone $goc)->where('id_danhmuc', $idDanhMuc),
             $tuKhoa,
-            self::SOUNGVIEN
+            self::SOLUONGSANPHAM
         );
 
-        if ($ungVien->count() < self::SOUNGVIENTOITHIEU) {
+        if ($danhSachSanPham->count() < self::SOLUONGSANPHAMTOITHIEU) {
             $them = $this->layTheoDoLienQuan(
                 (clone $goc)->where(function ($q) use ($idDanhMuc) {
                     $q->whereNull('id_danhmuc')
                         ->orWhere('id_danhmuc', '!=', $idDanhMuc);
                 }),
                 $tuKhoa,
-                self::SOUNGVIEN - $ungVien->count()
+                self::SOLUONGSANPHAM - $danhSachSanPham->count()
             );
 
-            $ungVien = $ungVien->concat($them)->values();
+            $danhSachSanPham = $danhSachSanPham->concat($them)->values();
         }
 
-        return $ungVien;
+        return $danhSachSanPham;
     }
 
     /**
@@ -498,7 +498,7 @@ class TimKiemAIController extends Controller
                 ]);
             }
 
-            // 3. Laravel chọn tập ứng viên có khả năng liên quan cao từ database
+            // 3. Laravel lấy danh sách sản phẩm có khả năng liên quan cao từ database
             $goc = SanPham::hienThi()
                 ->where('soluongton', '>', 0)
                 ->whereHas('nhacungcap', function ($q) {
@@ -511,14 +511,14 @@ class TimKiemAIController extends Controller
             }
 
             // Danh mục chỉ để ưu tiên, không khóa cứng (phòng Gemini phân loại nhầm)
-            $ungVien = $this->chonUngVien($goc, $tuKhoa, $idDanhMuc);
+            $danhSachSanPham = $this->chonSanPham($goc, $tuKhoa, $idDanhMuc);
 
             // Loại sản phẩm mà dữ liệu thật trong database mâu thuẫn với tiêu chí
             // bắt buộc về độ khó nuôi (không để Gemini quyết định phần này)
             $doKhoToiDa = self::DOKHONUOI[$phanTich['dokhonuoitoida'] ?? ''] ?? null;
 
             if ($doKhoToiDa !== null) {
-                $ungVien = $ungVien->reject(function ($sp) use ($doKhoToiDa) {
+                $danhSachSanPham = $danhSachSanPham->reject(function ($sp) use ($doKhoToiDa) {
                     $muc = $this->mucDoKhoNuoi($sp->loaica?->dokhonuoi);
 
                     return $muc !== null && $muc > $doKhoToiDa;
@@ -528,13 +528,13 @@ class TimKiemAIController extends Controller
             $sanPhamGoiY = collect();
             $tomTat = '';
 
-            if ($ungVien->isEmpty()) {
+            if ($danhSachSanPham->isEmpty()) {
                 $tomTat = $giaToiDa > 0
                     ? 'Chưa có sản phẩm còn hàng phù hợp trong mức giá này.'
                     : 'Hiện chưa có sản phẩm còn hàng phù hợp với yêu cầu của bạn.';
             } else {
-                // 4. Giai đoạn 2: Gemini chấm điểm từng ứng viên
-                $duLieuSanPham = $ungVien->map(function ($sp) {
+                // 4. Giai đoạn 2: Gemini chấm điểm mức độ phù hợp của từng sản phẩm
+                $duLieuSanPham = $danhSachSanPham->map(function ($sp) {
                     $loaiCa = $sp->loaica;
 
                     return [
@@ -634,12 +634,12 @@ class TimKiemAIController extends Controller
                 );
 
                 // 5. Chỉ chấp nhận ID thuộc danh sách database
-                $ungVienTheoId = $ungVien->keyBy('id_sanpham');
+                $danhSachSanPhamTheoId = $danhSachSanPham->keyBy('id_sanpham');
 
                 foreach (($danhGia['goiy'] ?? []) as $goiY) {
                     $id = (int) ($goiY['idsanpham'] ?? 0);
 
-                    if (!$ungVienTheoId->has($id) || $sanPhamGoiY->contains('id', $id)) {
+                    if (!$danhSachSanPhamTheoId->has($id) || $sanPhamGoiY->contains('id', $id)) {
                         continue;
                     }
 
@@ -660,7 +660,7 @@ class TimKiemAIController extends Controller
                         continue;
                     }
 
-                    $sp = $ungVienTheoId->get($id);
+                    $sp = $danhSachSanPhamTheoId->get($id);
 
                     $anh = $sp->hinhanh->first(function ($h) {
                         return file_exists(public_path($h->duongdan));

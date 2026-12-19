@@ -31,4 +31,13 @@ class LoaiCa extends Model
             'id_loaica'
         );
     }
+
+    public function danhMuc()
+    {
+        return $this->belongsTo(
+            DanhMuc::class,
+            'id_danhmuc',
+            'id_danhmuc'
+        );
+    }
 }

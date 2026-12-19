@@ -1,0 +1,235 @@
+
+/* goiy.css: trang gợi ý thông minh */
+.goiytrang {
+    color: #e5edf8;
+    padding: 30px 0 55px;
+}
+
+.goiyheader {
+    background: linear-gradient(120deg, #142c49, #10213b);
+    border: 1px solid #263d5d;
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 28px;
+}
+.goiyheader h2 { color: #fff; font-weight: 700; margin-bottom: 10px; }
+.goiyheader p { color: #b8c9df; margin: 0; }
+
+.goiytieude {
+    color: #fff;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 25px 0 16px;
+}
+
+.loaicaca {
+    height: 100%;
+    background: #111d36;
+    border: 1px solid #263955;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: .2s;
+}
+.loaicaca.active {
+    border: 2px solid #22d3ee;
+    box-shadow: 0 0 15px rgba(34, 211, 238, .12);
+}
+
+.anhloaica {
+    height: 200px;
+    background: #1e2d4d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #22d3ee;
+}
+.anhloaica img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.noidungloaica { padding: 19px; }
+.noidungloaica h5 { color: #fff; font-weight: 700; }
+
+.tenkhoahoc {
+    color: #91a7c4;
+    font-size: 13px;
+    font-style: italic;
+}
+
+.diemgoiy {
+    color: #22d3ee;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.lydogoiy {
+    color: #c2d0e2;
+    font-size: 13px;
+    padding-left: 18px;
+    margin: 12px 0;
+}
+.lydogoiy li { margin-bottom: 5px; }
+
+.nutchonloai {
+    width: 100%;
+    border: 1px solid #22d3ee;
+    background: transparent;
+    color: #22d3ee;
+    border-radius: 8px;
+    padding: 9px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.nutchonloai:hover,
+.loaicaca.active .nutchonloai {
+    background: #22d3ee;
+    color: #0b1426;
+}
+
+.nhomsanpham { display: none; }
+.nhomsanpham.active { display: block; }
+
+.motaloai {
+    color: #a9bbd2;
+    margin-bottom: 16px;
+}
+.motaloai strong { color: #22d3ee; }
+
+.sanphamgoiy {
+    background: #111d36;
+    border: 1px solid #263955;
+    border-radius: 14px;
+    overflow: hidden;
+    height: 100%;
+}
+
+.anhsanpham {
+    height: 210px;
+    background: #1e2d4d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #22d3ee;
+}
+.anhsanpham img { width: 100%; height: 100%; object-fit: cover; }
+
+.noidungsanpham { padding: 18px; }
+.noidungsanpham h6 { color: #fff; font-weight: 700; min-height: 40px; }
+
+.giagoiy {
+    color: #ff9a45;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+.cuahanggoiy {
+    color: #a9bbd2;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.nutxemsanpham {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: #22d3ee;
+    color: #0b1426;
+    border-radius: 8px;
+    padding: 9px;
+    font-weight: 700;
+}
+.nutxemsanpham:hover { background: #67e8f9; color: #0b1426; }
+
+.khongcogoiy {
+    background: #111d36;
+    border: 1px solid #263955;
+    border-radius: 14px;
+    padding: 35px 20px;
+    text-align: center;
+    color: #b8c9df;
+}
+
+@media (max-width: 576px) {
+    .goiyheader { padding: 20px; }
+    .anhloaica { height: 150px; }
+}
+
+/* Form nhập nhu cầu nuôi cá */
+.formnhucau {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: end;
+    margin: 24px 0 30px;
+    padding: 22px;
+    background: #111d36;
+    border: 1px solid #1e2d4d;
+    border-radius: 14px;
+}
+
+.formnhucau label {
+    grid-column: 1 / -1;
+    color: #e5edf8;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.formnhucau textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 13px 15px;
+    color: #e5edf8;
+    background: #0b1426;
+    border: 1px solid #2b4165;
+    border-radius: 9px;
+    outline: none;
+    resize: vertical;
+    font: inherit;
+    line-height: 1.6;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formnhucau textarea::placeholder {
+    color: #8293ad;
+}
+
+.formnhucau textarea:focus {
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+}
+
+.formnhucau button {
+    min-height: 46px;
+    padding: 0 22px;
+    color: #22d3ee;
+    background: #0b1426;
+    border: 1px solid #22d3ee;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.formnhucau button:hover {
+    color: #0b1426;
+    background: #22d3ee;
+}
+
+@media (max-width: 600px) {
+    .formnhucau {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+
+    .formnhucau label {
+        grid-column: auto;
+    }
+
+    .formnhucau button {
+        width: 100%;
+    }
+}

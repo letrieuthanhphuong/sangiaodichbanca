@@ -13,12 +13,8 @@ class KiemTraSanPham extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'id_sanpham',
-        'ten_sanpham',
-        'danhmuc',
-        'gia',
-        'hinhanh',
-        'thongtin',
+        'id_sanpham','ten_sanpham','danhmuc',
+        'gia','hinhanh','thongtin',
     ];
 
     public function sanpham()

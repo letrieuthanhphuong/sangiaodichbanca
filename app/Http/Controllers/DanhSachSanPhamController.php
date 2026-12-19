@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\DanhMuc;
 use App\Models\NhaCungCap;
 use App\Models\SanPham;
+use App\Models\LichSuNguoiDung;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -42,6 +44,19 @@ class DanhSachSanPhamController extends Controller
         //Đọc điều kiện lọc từ địa chỉ 
         $tho = $yeucau->input('tukhoa', '');
         $tukhoa = is_string($tho) ? trim(mb_substr($tho, 0, 100)) : '';
+        // Ghi nhận từ khóa tìm kiếm của khách hàng
+        if (
+            $tukhoa !== ''
+            && Auth::check()
+            && Auth::user()->vaitro === 'khachhang'
+        ) {
+            LichSuNguoiDung::create([
+                'id_nguoidung' => Auth::id(),
+                'loaihanhdong' => 'timkiem',
+                'id_sanpham' => null,
+                'tukhoa' => $tukhoa,
+            ]);
+        }
 
         $danhmucchon = $this->laSo($yeucau->input('danhmuc'));
         if (! $dsdanhmuc->contains(fn ($dm) => (int) $dm->id_danhmuc === $danhmucchon)) {
