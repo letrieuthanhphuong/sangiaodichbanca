@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/bangdieukhien.css') }}">
     <link rel="stylesheet" href="{{ asset('css/duyet.css') }}">
     <link rel="stylesheet" href="{{ asset('css/donhangadmin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/xacnhandangxuat.css') }}">
 </head>
 <body>
 <div class="khungbangdieukhien">
@@ -23,7 +24,10 @@
             <a href="/">← Về trang mua hàng</a>
             <form method="POST" action="{{ route('dangxuat') }}" class="m-0">
                 @csrf
-                <button type="submit" class="nutchu">Đăng xuất</button>
+                <button type="button" class="nutchu"
+                    onclick="moXacNhanDangXuat()">
+                    Đăng xuất
+                </button>
             </form>
         </div>
     </aside>
@@ -50,5 +54,6 @@
         }, 3000);
     });
 </script>
+@include('xacthuc.xacnhandangxuat')
 </body>
 </html>

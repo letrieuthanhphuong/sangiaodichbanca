@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Services\DocxNguyenTacAI;
 
 class GoiYSanPhamController extends Controller
 {
@@ -21,6 +22,14 @@ class GoiYSanPhamController extends Controller
         $idNguoiDung = Auth::id();
         $nhuCauHienTai = trim((string) $request->input('nhucau', ''));
         $tieuChiNhuCau = $this->phanTichNhuCau($nhuCauHienTai);
+        // Đọc kho kiến thức để kiểm tra khả năng nuôi chung
+        $duLieuKienThuc = [];
+        $duongDanKienThuc = storage_path('app/aikienthuc/duLieuAI.json');
+
+        if (file_exists($duongDanKienThuc)) {
+            $duLieuDoc = json_decode(file_get_contents($duongDanKienThuc), true);
+            $duLieuKienThuc = $duLieuDoc['kienThucCaCanh'] ?? [];
+        }
         // 1. Lấy sở thích loài cá
         $soThich = SoThichNguoiDung::where(
             'id_nguoidung',
@@ -164,55 +173,238 @@ class GoiYSanPhamController extends Controller
         };
 
         // 6. Phân tích mức độ phù hợp với nhu cầu hiện tại
+        $duDieuKienBatBuocTheoLoai = [];
+        $khongPhuHopNuoiChung = false;
+
         if ($tieuChiNhuCau) {
+            // Chuẩn hóa tên loài cá để đối chiếu
+            $chuanHoaTenCa = function ($ten) {
+                return Str::lower(Str::ascii(trim((string) $ten)));
+            };
+
+            // Tìm thông tin loài cá trong kho kiến thức
+            $timKienThucCa = function ($tenCa) use (
+                $duLieuKienThuc,
+                $chuanHoaTenCa
+            ) {
+                $tenCanTim = $chuanHoaTenCa($tenCa);
+
+                foreach ($duLieuKienThuc as $kienThuc) {
+                    $tenTrongKho = $chuanHoaTenCa($kienThuc['ten'] ?? '');
+
+                    if ($tenTrongKho === $tenCanTim) {
+                        return $kienThuc;
+                    }
+                }
+
+                return null;
+            };
+
+            // Kiểm tra một loài có nằm trong danh sách tương thích hay không
+            $kiemTraDanhSachNuoiChung = function ($danhSach, $tenCa) use (
+                $chuanHoaTenCa
+            ) {
+                $tenCanTim = $chuanHoaTenCa($tenCa);
+
+                foreach ($danhSach as $tenTrongDanhSach) {
+                    $tenChuan = $chuanHoaTenCa($tenTrongDanhSach);
+
+                    if ($tenChuan !== '' && str_contains($tenChuan, $tenCanTim)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            };
+
+            // Kiểm tra khả năng nuôi chung giữa hai loài
+            $kiemTraNuoiChung = function ($tenCaDangNuoi, $tenCaMuonNuoi) use (
+                $timKienThucCa,
+                $kiemTraDanhSachNuoiChung
+            ) {
+                $kienThucDangNuoi = $timKienThucCa($tenCaDangNuoi);
+                $kienThucMuonNuoi = $timKienThucCa($tenCaMuonNuoi);
+
+                if (!$kienThucDangNuoi || !$kienThucMuonNuoi) {
+                    return false;
+                }
+
+                $khongPhuHopDangNuoi = $kienThucDangNuoi['khaNangNuoiChung']['khongPhuHop'] ?? [];
+                $khongPhuHopMuonNuoi = $kienThucMuonNuoi['khaNangNuoiChung']['khongPhuHop'] ?? [];
+
+                // Chỉ cần một phía ghi nhận không phù hợp thì không gợi ý
+                if (
+                    $kiemTraDanhSachNuoiChung($khongPhuHopDangNuoi, $tenCaMuonNuoi) ||
+                    $kiemTraDanhSachNuoiChung($khongPhuHopMuonNuoi, $tenCaDangNuoi)
+                ) {
+                    return false;
+                }
+
+                $phuHopDangNuoi = $kienThucDangNuoi['khaNangNuoiChung']['phuHop'] ?? [];
+                $phuHopMuonNuoi = $kienThucMuonNuoi['khaNangNuoiChung']['phuHop'] ?? [];
+
+                // Chỉ xác nhận phù hợp khi kho kiến thức có ghi nhận
+                return
+                    $kiemTraDanhSachNuoiChung($phuHopDangNuoi, $tenCaMuonNuoi) ||
+                    $kiemTraDanhSachNuoiChung($phuHopMuonNuoi, $tenCaDangNuoi);
+            };
+
+            // Xác định tiêu chí thuộc điều kiện bắt buộc hay ưu tiên
+            $xacDinhMucDo = function ($tuKhoa) use ($tieuChiNhuCau) {
+
+                $danhSachBatBuoc = $tieuChiNhuCau['dieukien_batbuoc'] ?? [];
+                $danhSachUuTien = $tieuChiNhuCau['dieukien_uu_tien'] ?? [];
+
+                // Nhận diện các cách diễn đạt tương đương
+                $cacTuKhoa = [$tuKhoa];
+
+                if ($tuKhoa === 'do kho cham soc') {
+                    $cacTuKhoa[] = 'de nuoi';
+                    $cacTuKhoa[] = 'de cham soc';
+                }
+
+                if ($tuKhoa === 'kich thuoc be') {
+                    $cacTuKhoa[] = 'be nho';
+                    $cacTuKhoa[] = 'be vua';
+                    $cacTuKhoa[] = 'be lon';
+
+                    // Nhận diện cách diễn đạt hồ nhỏ, hồ vừa, hồ lớn
+                    $cacTuKhoa[] = 'ho nho';
+                    $cacTuKhoa[] = 'ho vua';
+                    $cacTuKhoa[] = 'ho lon';
+                }
+
+                if ($tuKhoa === 'kich thuoc ca') {
+                    $cacTuKhoa[] = 'ca nho';
+                    $cacTuKhoa[] = 'ca vua';
+                    $cacTuKhoa[] = 'ca lon';
+                }
+
+                if ($tuKhoa === 'kich thuoc truong thanh') {
+                    $cacTuKhoa[] = 'kich thuoc truong thanh';
+                }
+
+                foreach ($danhSachBatBuoc as $dieuKien) {
+                    $noiDung = Str::lower(Str::ascii($dieuKien));
+                    $noiDung = str_replace('_', ' ', $noiDung);
+
+                    foreach ($cacTuKhoa as $tuKhoaCanTim) {
+                        if (str_contains($noiDung, $tuKhoaCanTim)) {
+                            return 'batbuoc';
+                        }
+                    }
+                }
+
+                foreach ($danhSachUuTien as $dieuKien) {
+                    $noiDung = Str::lower(Str::ascii($dieuKien));
+                    $noiDung = str_replace('_', ' ', $noiDung);
+
+                    foreach ($cacTuKhoa as $tuKhoaCanTim) {
+                        if (str_contains($noiDung, $tuKhoaCanTim)) {
+                            return 'uutien';
+                        }
+                    }
+                }
+
+                return null;
+            };
+
+            // Chuẩn hóa thông tin môi trường sống
+            $soSanhMoiTruong = function ($yeuCau, $duLieu) {
+                $yeuCau = Str::lower(Str::ascii(trim($yeuCau)));
+                $duLieu = Str::lower(Str::ascii(trim($duLieu)));
+
+                if ($yeuCau === '' || $duLieu === '') {
+                    return null;
+                }
+
+                return str_contains($duLieu, $yeuCau)
+                    || str_contains($yeuCau, $duLieu);
+            };
+
             foreach ($danhSachLoaiCa as $loaiCa) {
+
                 if ($loaiCa->sanPham->isEmpty()) {
                     continue;
                 }
 
                 $diemNhuCau = 0;
                 $lyDoNhuCau = [];
-                $diemUuTien = 0;
-                $lyDoUuTien = [];
+                $duDieuKien = true;
 
-                // Đối chiếu độ khó nuôi
-                $doKhoToiDa = $tieuChiNhuCau['dokhonuoitoida'] ?? 'khong_ro';
+                // 1. Độ khó chăm sóc
+                $mucDo = $xacDinhMucDo('do kho cham soc');
 
-                $thuTuDoKho = [
-                    'de' => 1,
-                    'trungbinh' => 2,
-                    'kho' => 3,
-                ];
+                $doKhoYeuCau = $tieuChiNhuCau['dokhonuoitoida'] ?? 'khong_ro';
 
-                if (
-                    $doKhoToiDa !== 'khong_ro' &&
-                    isset($thuTuDoKho[$doKhoToiDa], $thuTuDoKho[$loaiCa->dokhonuoi])
-                ) {
-                    if ($thuTuDoKho[$loaiCa->dokhonuoi] === $thuTuDoKho[$doKhoToiDa]) {
-                        $diemNhuCau += 20;
-                        $lyDoNhuCau[] = 'Độ khó chăm sóc đúng với mong muốn của bạn.';
-                    } else {
-                        $diemNhuCau -= 15;
+                if ($mucDo && $doKhoYeuCau !== 'khong_ro') {
+
+                    $phuHop = $loaiCa->dokhonuoi === $doKhoYeuCau;
+
+                    if ($phuHop) {
+                        $diemNhuCau += $mucDo === 'batbuoc' ? 20 : 15;
+
+                        $lyDoNhuCau[] = 'Độ khó chăm sóc phù hợp với yêu cầu của bạn.';
+                    } elseif ($mucDo === 'batbuoc') {
+                        $duDieuKien = false;
                     }
                 }
 
-                // Đối chiếu kích thước trưởng thành
-                $kichThuoc = $this->layKhoangSo($loaiCa->kichthuoctruongthanh);
+                // 2. Kích thước bể
+                $mucDo = $xacDinhMucDo('kich thuoc be');
 
-                $kichThuocToiDa = $tieuChiNhuCau['kichthuoc_toi_da_cm'] ?? null;
-
-                // Đối chiếu kích thước bể theo tiêu chí ưu tiên
                 $kichThuocBeYeuCau = $tieuChiNhuCau['kichthuongbe'] ?? null;
                 $kichThuocBeLoaiCa = $loaiCa->kichthuongbe ?? null;
 
-                if ($kichThuocBeYeuCau !== null && $kichThuocBeLoaiCa !== null) {
-                    if ($kichThuocBeLoaiCa === $kichThuocBeYeuCau) {
-                        $diemUuTien += 20;
-                        $lyDoUuTien[] = 'Kích thước bể phù hợp với mong muốn ưu tiên của bạn.';
+                if (
+                    $mucDo &&
+                    $kichThuocBeYeuCau !== null &&
+                    $kichThuocBeLoaiCa !== null
+                ) {
+                    $phuHop = $kichThuocBeLoaiCa === $kichThuocBeYeuCau;
+
+                    if ($phuHop) {
+                        $diemNhuCau += $mucDo === 'batbuoc' ? 20 : 15;
+
+                        $lyDoNhuCau[] = 'Kích thước bể phù hợp với yêu cầu của bạn.';
+                    } elseif ($mucDo === 'batbuoc') {
+                        $duDieuKien = false;
                     }
                 }
 
-                // Đối chiếu nhiệt độ
+                // 3. Kích thước cá trưởng thành tối đa
+                $mucDo = $xacDinhMucDo('kich thuoc ca');
+
+                if (!$mucDo) {
+                    $mucDo = $xacDinhMucDo('kich thuoc truong thanh');
+                }
+              
+
+                $kichThuoc = $this->layKhoangSo(
+                    $loaiCa->kichthuoctruongthanh
+                );
+
+                $kichThuocToiDa = $tieuChiNhuCau['kichthuoc_toi_da_cm'] ?? null;
+
+                if (
+                    $mucDo &&
+                    $kichThuoc &&
+                    $kichThuocToiDa !== null
+                ) {
+                    $phuHop = $kichThuoc['max'] <= (float) $kichThuocToiDa;
+
+                    if ($phuHop) {
+                        $diemNhuCau += $mucDo === 'batbuoc' ? 15 : 10;
+
+                        $lyDoNhuCau[] = 'Kích thước trưởng thành phù hợp với giới hạn bạn đưa ra.';
+                    } elseif ($mucDo === 'batbuoc') {
+                        $duDieuKien = false;
+                    }
+                }
+
+                // 4. Nhiệt độ nước
+                $mucDo = $xacDinhMucDo('nhiet do');
+
                 $nhietDo = $this->layKhoangSo($loaiCa->nhietdo);
 
                 $nhietDoYeuCau = [
@@ -221,19 +413,28 @@ class GoiYSanPhamController extends Controller
                 ];
 
                 if (
+                    $mucDo &&
                     $nhietDo &&
                     $nhietDoYeuCau['min'] !== null &&
                     $nhietDoYeuCau['max'] !== null
                 ) {
-                    if ($this->haiKhoangGiaoNhau($nhietDo, $nhietDoYeuCau)) {
-                        $diemNhuCau += 15;
-                        $lyDoNhuCau[] = 'Nhiệt độ môi trường sống phù hợp với nhu cầu của bạn.';
-                    } else {
-                        $diemNhuCau -= 10;
+                    $phuHop = $this->haiKhoangGiaoNhau(
+                        $nhietDo,
+                        $nhietDoYeuCau
+                    );
+
+                    if ($phuHop) {
+                        $diemNhuCau += $mucDo === 'batbuoc' ? 15 : 10;
+
+                        $lyDoNhuCau[] = 'Nhiệt độ nước phù hợp với yêu cầu của bạn.';
+                    } elseif ($mucDo === 'batbuoc') {
+                        $duDieuKien = false;
                     }
                 }
 
-                // Đối chiếu pH
+                // 5. Độ pH
+                $mucDo = $xacDinhMucDo('ph');
+
                 $pH = $this->layKhoangSo($loaiCa->ph);
 
                 $pHYeuCau = [
@@ -242,54 +443,98 @@ class GoiYSanPhamController extends Controller
                 ];
 
                 if (
+                    $mucDo &&
                     $pH &&
                     $pHYeuCau['min'] !== null &&
                     $pHYeuCau['max'] !== null
                 ) {
-                    if ($this->haiKhoangGiaoNhau($pH, $pHYeuCau)) {
-                        $diemNhuCau += 15;
-                        $lyDoNhuCau[] = 'Độ pH phù hợp với môi trường nước bạn mong muốn.';
+                    $phuHop = $this->haiKhoangGiaoNhau(
+                        $pH,
+                        $pHYeuCau
+                    );
+
+                    if ($phuHop) {
+                        $diemNhuCau += $mucDo === 'batbuoc' ? 15 : 10;
+
+                        $lyDoNhuCau[] = 'Độ pH phù hợp với yêu cầu của bạn.';
+                    } elseif ($mucDo === 'batbuoc') {
+                        $duDieuKien = false;
+                    }
+                }
+
+                // 6. Môi trường sống
+                $mucDo = $xacDinhMucDo('moi truong song');
+
+                $moiTruongYeuCau = $tieuChiNhuCau['moitruongsong'] ?? '';
+                $moiTruongDatabase = $loaiCa->moitruongsong ?? '';
+
+                if ($mucDo && $moiTruongYeuCau !== '' && $moiTruongDatabase !== '') {
+
+                    $phuHop = $soSanhMoiTruong(
+                        $moiTruongYeuCau,
+                        $moiTruongDatabase
+                    );
+
+                    if ($phuHop) {
+                        $diemNhuCau += $mucDo === 'batbuoc' ? 15 : 10;
+
+                        $lyDoNhuCau[] = 'Môi trường sống phù hợp với yêu cầu của bạn.';
+                    } elseif ($mucDo === 'batbuoc') {
+                        $duDieuKien = false;
+                    }
+                }
+
+                // 7. Kiểm tra khả năng nuôi chung
+                $yeuCauNuoiChung = $tieuChiNhuCau['yeuCauNuoiChung'] ?? 'khong_ro';
+
+                if ($yeuCauNuoiChung === 'co') {
+
+                    $cacLoaiCaDangNuoi = $tieuChiNhuCau['cacLoaiCaDangNuoi'] ?? [];
+                    $cacLoaiCaMuonNuoiChung = $tieuChiNhuCau['cacLoaiCaMuonNuoiChung'] ?? [];
+
+                    $tenCaHienTai = $chuanHoaTenCa($loaiCa->tenloaica);
+
+                    $laLoaiCaMuonNuoi = false;
+
+                    foreach ($cacLoaiCaMuonNuoiChung as $tenCaMuonNuoi) {
+                        if ($tenCaHienTai === $chuanHoaTenCa($tenCaMuonNuoi)) {
+                            $laLoaiCaMuonNuoi = true;
+                            break;
+                        }
+                    }
+
+                    // Chỉ xét những loài khách hàng muốn nuôi thêm
+                    if (!$laLoaiCaMuonNuoi || empty($cacLoaiCaDangNuoi)) {
+                        $duDieuKien = false;
                     } else {
-                        $diemNhuCau -= 10;
+                        foreach ($cacLoaiCaDangNuoi as $tenCaDangNuoi) {
+
+                            $phuHopNuoiChung = $kiemTraNuoiChung(
+                                $tenCaDangNuoi,
+                                $loaiCa->tenloaica
+                            );
+
+                            if (!$phuHopNuoiChung) {
+                                $duDieuKien = false;
+                                $khongPhuHopNuoiChung = true;
+                                break;
+                            }
+                        }
+
+                        if ($duDieuKien) {
+                            $diemNhuCau += 30;
+
+                            $lyDoNhuCau[] = 'Có thông tin phù hợp về khả năng nuôi chung với loài cá bạn đang nuôi.';
+                        }
                     }
                 }
 
-                // Đối chiếu môi trường sống
-                $moiTruongYeuCau = trim(
-                    $tieuChiNhuCau['moitruongsong'] ?? ''
-                );
+                // Lưu kết quả kiểm tra điều kiện của loài cá
+                $duDieuKienBatBuocTheoLoai[$loaiCa->id_loaica] = $duDieuKien;
 
-                $moiTruongDatabase = trim(
-                    $loaiCa->moitruongsong ?? ''
-                );
-
-                if ($moiTruongYeuCau !== '' && $moiTruongDatabase !== '') {
-                    $moiTruongYeuCauChuan = Str::lower(
-                        Str::ascii($moiTruongYeuCau)
-                    );
-
-                    $moiTruongDatabaseChuan = Str::lower(
-                        Str::ascii($moiTruongDatabase)
-                    );
-
-                    if (
-                        str_contains($moiTruongDatabaseChuan, $moiTruongYeuCauChuan) ||
-                        str_contains($moiTruongYeuCauChuan, $moiTruongDatabaseChuan)
-                    ) {
-                        $diemNhuCau += 15;
-                        $lyDoNhuCau[] = 'Môi trường sống phù hợp với điều kiện bạn mong muốn.';
-                    }
-                }
-
-                $diemTongNhuCau = $diemNhuCau + $diemUuTien;
-
-                if ($diemTongNhuCau !== 0) {
-                    $diemNhuCauTheoLoai[$loaiCa->id_loaica] = $diemTongNhuCau;
-
-                    $lyDoNhuCauTheoLoai[$loaiCa->id_loaica] = array_merge(
-                        $lyDoNhuCau,
-                        $lyDoUuTien
-                    );
+                if ($diemNhuCau > 0) {
+                    $diemNhuCauTheoLoai[$loaiCa->id_loaica] = $diemNhuCau;
+                    $lyDoNhuCauTheoLoai[$loaiCa->id_loaica] = $lyDoNhuCau;
                 }
             }
         }
@@ -422,21 +667,36 @@ class GoiYSanPhamController extends Controller
         // 10. Tạo dữ liệu hiển thị cho từng loài cá
         $coNhuCauHienTai = is_array($tieuChiNhuCau) && (
             ($tieuChiNhuCau['dokhonuoitoida'] ?? 'khong_ro') !== 'khong_ro' ||
-            ($tieuChiNhuCau['kichthuongbe'] ?? null) !== null ||
-            ($tieuChiNhuCau['kichthuoc_toi_da_cm'] ?? null) !== null ||
+            ($tieuChiNhuCau['kichthuongbe'] ?? 'khong_ro') !== 'khong_ro' ||
             ($tieuChiNhuCau['kichthuoc_toi_da_cm'] ?? null) !== null ||
             ($tieuChiNhuCau['nhietdo_min'] ?? null) !== null ||
             ($tieuChiNhuCau['nhietdo_max'] ?? null) !== null ||
             ($tieuChiNhuCau['ph_min'] ?? null) !== null ||
             ($tieuChiNhuCau['ph_max'] ?? null) !== null ||
-            trim($tieuChiNhuCau['moitruongsong'] ?? '') !== ''
+            trim($tieuChiNhuCau['moitruongsong'] ?? '') !== '' ||
+            ($tieuChiNhuCau['yeuCauNuoiChung'] ?? 'khong_ro') === 'co'
         );
         $taoDuLieuLoaiCa = function ($loaiCa, $diem, $lyDo) {
+            $doKho = [
+                'de' => 'Dễ',
+                'trungbinh' => 'Trung bình',
+                'kho' => 'Khó',
+            ];
+
             return [
                 'id_loaica' => $loaiCa->id_loaica,
                 'tenloaica' => $loaiCa->tenloaica,
                 'tenkhoahoc' => $loaiCa->tenkhoahoc,
                 'diem' => round($diem, 1),
+
+                'thongtin' => [
+                    'dokhonuoi' => $doKho[$loaiCa->dokhonuoi] ?? 'Chưa có dữ liệu',
+                    'kichthuoctruongthanh' => $loaiCa->kichthuoctruongthanh ?: 'Chưa có dữ liệu',
+                    'moitruongsong' => $loaiCa->moitruongsong ?: 'Chưa có dữ liệu',
+                    'nhietdo' => $loaiCa->nhietdo ?: 'Chưa có dữ liệu',
+                    'ph' => $loaiCa->ph ?: 'Chưa có dữ liệu',
+                    'khanangnuoichung' => 'Cần cân nhắc tập tính và loài cá ghép chung.',
+                ],
 
                 'lydo' => !empty($lyDo)
                     ? array_values(array_unique($lyDo))
@@ -460,15 +720,10 @@ class GoiYSanPhamController extends Controller
             $danhSachGoiY = $danhSachLoaiCa
                ->filter(function ($loaiCa) use (
                     $diemNhuCauTheoLoai,
-                    $tieuChiNhuCau
+                    $duDieuKienBatBuocTheoLoai
                 ) {
-                    $doKhoYeuCau = $tieuChiNhuCau['dokhonuoitoida'] ?? 'khong_ro';
-
-                    $dungDoKho = $doKhoYeuCau === 'khong_ro'
-                        || $loaiCa->dokhonuoi === $doKhoYeuCau;
-
                     return $loaiCa->sanPham->isNotEmpty()
-                        && $dungDoKho
+                        && ($duDieuKienBatBuocTheoLoai[$loaiCa->id_loaica] ?? true)
                         && ($diemNhuCauTheoLoai[$loaiCa->id_loaica] ?? 0) > 0;
                 })
                 ->map(function ($loaiCa) use (
@@ -529,8 +784,11 @@ class GoiYSanPhamController extends Controller
             'danhSachGoiY' => $danhSachGoiY,
             'danhSachCaNhanHoa' => $danhSachCaNhanHoa,
             'nhuCauHienTai' => $nhuCauHienTai,
+            'khongPhuHopNuoiChung' => $khongPhuHopNuoiChung,
         ]);
     }
+    
+    
     // Phân tích nhu cầu hiện tại bằng Gemini
     private function phanTichNhuCau($nhuCau)
     {
@@ -545,120 +803,83 @@ class GoiYSanPhamController extends Controller
         }
 
         try {
+            // Đọc kiến thức từ tài liệu Word
+            $docAI = app(DocxNguyenTacAI::class);
+
+            $kienThucAI = $docAI->layNoiDungTheoPhan([
+                1, 2, 4, 5, 14, 21, 22, 23, 24, 25, 26
+            ]);
+
+            if (trim($kienThucAI) === '') {
+                Log::warning('Không đọc được kiến thức từ tài liệu Word.');
+                return null;
+            }
+
+            // Đọc cấu hình JSON Schema đang sử dụng
+            // Giữ nguyên cấu trúc kết quả Gemini hiện tại
+            $duongDan = storage_path('app/aikienthuc/duLieuAI.json');
+
+            if (!file_exists($duongDan)) {
+                Log::warning('Không tìm thấy cấu hình Schema AI.');
+                return null;
+            }
+
+            $duLieuAI = json_decode(
+                file_get_contents($duongDan),
+                true
+            );
+
+            if (
+                !is_array($duLieuAI) ||
+                empty($duLieuAI['generationConfig'])
+            ) {
+                Log::warning('Cấu hình Schema AI không hợp lệ.');
+                return null;
+            }
+
+            // Hướng dẫn Gemini phân tích nhu cầu
+            $huongDanAI = '
+            Bạn là hệ thống phân tích nhu cầu gợi ý cá cảnh AquaMarket.
+
+            NHIỆM VỤ:
+            - Phân tích chính xác yêu cầu của khách hàng.
+            - Nhận diện loài cá cảnh được khách hàng nhắc đến.
+            - Xác định độ khó chăm sóc, kích thước bể và kích thước cá trưởng thành.
+            - Phân tích nhiệt độ nước, độ pH và môi trường sống.
+            - Nhận diện nhu cầu nuôi chung với các loài cá khác.
+            - Phân biệt điều kiện bắt buộc và điều kiện ưu tiên.
+            - Nhận diện sở thích về loài cá của khách hàng.
+
+            NGUYÊN TẮC:
+            - Chỉ phân tích cá cảnh, không mở rộng sang các loài thủy sinh vật khác.
+            - Không tự tạo thông số sinh học khi không có căn cứ.
+            - Không tự suy đoán điều kiện nuôi nếu khách hàng chưa cung cấp.
+            - Không tự đề xuất loài cá mà khách hàng không yêu cầu.
+            - Nếu thông tin không rõ, sử dụng giá trị không rõ theo Schema.
+            - Phân biệt điều kiện bắt buộc với điều kiện ưu tiên.
+            - Kiến thức sinh học chỉ dùng để phân tích và đánh giá nhu cầu.
+            - Không tự tạo sản phẩm hoặc thông tin cửa hàng.
+            - Sản phẩm thực tế sẽ được hệ thống PHP đối chiếu từ Database AquaMarket.
+
+            KIẾN THỨC AQUAMARKET TỪ TÀI LIỆU WORD:
+            ' . $kienThucAI;
+
             $response = Http::timeout(30)->post(
                 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=' . $apiKey,
                 [
                     'systemInstruction' => [
                         'parts' => [[
-                            'text' => 'Bạn là hệ thống phân tích nhu cầu nuôi cá cảnh để phục vụ chức năng gợi ý sản phẩm.
-
-                                Nhiệm vụ:
-                                Phân tích câu nhập của khách hàng và phân biệt rõ điều kiện nuôi, tiêu chí ưu tiên và sở thích cá nhân.
-
-                                1. Điều kiện nuôi:
-                                - Độ khó chăm sóc: de, trungbinh hoặc kho.
-                                - Kích thước bể: nho, vua hoặc lon.
-                                - Kích thước cá trưởng thành tối đa (cm).
-                                - Nhiệt độ nước tối thiểu và tối đa.
-                                - Độ pH tối thiểu và tối đa.
-                                - Môi trường sống.
-
-                                2. Phân loại mức độ yêu cầu:
-                                - Điều kiện bắt buộc: khách diễn đạt rõ là cần, phải, chỉ muốn hoặc không thể thay đổi.
-                                - Điều kiện ưu tiên: khách dùng các cách diễn đạt như ưu tiên, thích hợp hơn, mong muốn.
-                                - Không tự biến sở thích thành điều kiện bắt buộc.
-
-                                3. Sở thích:
-                                - Nhận diện tên loài cá hoặc đặc điểm cá mà khách nói rõ là yêu thích.
-                                - Không suy luận sở thích nếu khách không đề cập.
-
-                                Nguyên tắc:
-                                - Không suy luận kích thước bể từ độ khó chăm sóc hoặc ngược lại.
-                                - Không tự bịa số liệu hoặc thông tin.
-                                - Không tự đề xuất loài cá.
-                                - Không trả lời hội thoại.
-                                - Nếu không xác định được thông tin, trả về null hoặc danh sách rỗng tương ứng.
-                                - Giữ nguyên sự khác biệt giữa điều kiện bắt buộc và điều kiện ưu tiên.'
+                            'text' => $huongDanAI
                         ]]
                     ],
+
                     'contents' => [[
                         'parts' => [[
                             'text' => $nhuCau
                         ]]
                     ]],
-                    'generationConfig' => [
-                        'temperature' => 0,
-                        'responseMimeType' => 'application/json',
-                        'responseSchema' => [
-                            'type' => 'OBJECT',
-                            'properties' => [
-                                'dokhonuoitoida' => [
-                                    'type' => 'STRING',
-                                    'enum' => ['de', 'trungbinh', 'kho', 'khong_ro']
-                                ],
-                                'kichthuoc_toi_da_cm' => [
-                                    'type' => 'NUMBER',
-                                    'nullable' => true
-                                ],
-                                'kichthuongbe' => [
-                                    'type' => 'STRING',
-                                    'enum' => ['nho', 'vua', 'lon'],
-                                    'nullable' => true
-                                ],
-                                'nhietdo_min' => [
-                                    'type' => 'NUMBER',
-                                    'nullable' => true
-                                ],
-                                'nhietdo_max' => [
-                                    'type' => 'NUMBER',
-                                    'nullable' => true
-                                ],
-                                'ph_min' => [
-                                    'type' => 'NUMBER',
-                                    'nullable' => true
-                                ],
-                                'ph_max' => [
-                                    'type' => 'NUMBER',
-                                    'nullable' => true
-                                ],
-                                'moitruongsong' => [
-                                    'type' => 'STRING',
-                                    'nullable' => true
-                                ],
-                                'dieukien_batbuoc' => [
-                                    'type' => 'ARRAY',
-                                    'items' => [
-                                        'type' => 'STRING'
-                                    ]
-                                ],
-                                'dieukien_uu_tien' => [
-                                    'type' => 'ARRAY',
-                                    'items' => [
-                                        'type' => 'STRING'
-                                    ]
-                                ],
-                                'sothich' => [
-                                    'type' => 'ARRAY',
-                                    'items' => [
-                                        'type' => 'STRING'
-                                    ]
-                                ]
-                            ],
-                            'required' => [
-                                'dokhonuoitoida',
-                                'kichthuoc_toi_da_cm',
-                                'kichthuongbe',
-                                'nhietdo_min',
-                                'nhietdo_max',
-                                'ph_min',
-                                'ph_max',
-                                'moitruongsong',
-                                'dieukien_batbuoc',
-                                'dieukien_uu_tien',
-                                'sothich'
-                            ]
-                        ]
-                    ]
+
+                    'generationConfig' => $duLieuAI['generationConfig']
                 ]
             );
 
@@ -691,6 +912,8 @@ class GoiYSanPhamController extends Controller
             return null;
         }
     }
+
+
 
     // Đọc khoảng giá trị từ dữ liệu Database
     private function layKhoangSo($giaTri)

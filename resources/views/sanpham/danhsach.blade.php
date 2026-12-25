@@ -95,19 +95,6 @@
                 </div>
             @endif
 
-            <div class="nhomloc">
-                <h3>Độ khó nuôi</h3>
-                @foreach ($dsdokho as $ma => $nhan)
-                    <label class="dongloc">
-                        <span>
-                            <input type="checkbox" name="dokho[]" value="{{ $ma }}"
-                                   @checked(in_array($ma, $dokhochon, true))> {{ $nhan }}
-                        </span>
-                    </label>
-                @endforeach
-                <small class="ghichuloc">Chỉ tính cá. Phụ kiện không hiện khi lọc theo độ khó nuôi.</small>
-            </div>
-
             <div class="nutloc">
                 <button type="submit" class="nutcam">Áp dụng</button>
                 <a href="{{ $urlxoaloc }}" class="nutvien">Xóa</a>

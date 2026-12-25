@@ -22,10 +22,27 @@
         <form id="formtimkiemai">
             @csrf
 
-            <textarea
-                id="noidungtimkiemai"
-                placeholder="Ví dụ: Tôi muốn tìm cá cảnh dễ nuôi, phù hợp với người mới bắt đầu..."
-                rows="4"></textarea>
+            <div class="khungnhaptimkiemai">
+                <textarea
+                    id="noidungtimkiemai"
+                    placeholder="Ví dụ: Tôi muốn tìm cá cảnh dễ nuôi, phù hợp với người mới bắt đầu..."
+                    rows="4"></textarea>
+
+                <div id="danhsachgoiyai" class="danhsachgoiyai" hidden></div>
+            </div>
+
+            <div class="goiytimkiemai">
+                <p>Thử tìm kiếm:</p>
+                <button type="button" class="chugoiyai">
+                    Cá Betta dễ nuôi cho người mới
+                </button>
+                <button type="button" class="chugoiyai">
+                    Cá Rồng có giá dưới 5 triệu
+                </button>
+                <button type="button" class="chugoiyai">
+                    Cá cảnh phù hợp với hồ nhỏ
+                </button>
+            </div>
 
             <div class="thaotactimkiemai">
                 <label for="anhtimkiemai" class="nutchonanhai">
@@ -53,21 +70,11 @@
             </div>
         </form>
 
-        <div class="goiytimkiemai">
-            <p>Thử tìm kiếm:</p>
-            <button type="button" class="chugoiyai">
-                Cá Betta dễ nuôi cho người mới
-            </button>
-            <button type="button" class="chugoiyai">
-                Cá Rồng có giá dưới 5 triệu
-            </button>
-            <button type="button" class="chugoiyai">
-                Cá cảnh phù hợp với hồ nhỏ
-            </button>
-        </div>
-
         <div id="ketquatimkiemai" hidden>
             <div id="trangthaitimkiemai"></div>
+            <div id="thanhchayai" hidden>
+                <div class="thanhchayainoidung"></div>
+            </div>
             <div id="tieuchaitimkiemai"></div>
             <div id="danhsachketquai"></div>
         </div>
@@ -88,6 +95,96 @@ document.addEventListener('DOMContentLoaded', function () {
     const trangThai = document.getElementById('trangthaitimkiemai');
     const tieuChi = document.getElementById('tieuchaitimkiemai');
     const danhSach = document.getElementById('danhsachketquai');
+    const thanhChayAI = document.getElementById('thanhchayai');
+    const danhSachGoiY = document.getElementById('danhsachgoiyai');
+
+    let thoiGianGoiY;
+    let lanGoiY = 0;
+
+    // Tự động tìm gợi ý khi khách nhập
+    oNoiDung.addEventListener('input', function () {
+        clearTimeout(thoiGianGoiY);
+
+        const tuKhoa = this.value.trim();
+        const lanHienTai = ++lanGoiY;
+
+        danhSachGoiY.innerHTML = '';
+        danhSachGoiY.hidden = true;
+
+        if (tuKhoa.length < 2) {
+            return;
+        }
+
+        thoiGianGoiY = setTimeout(async function () {
+            try {
+                const response = await fetch(
+                    @json(route('ai.goiYTimKiem')) +
+                    '?tuKhoa=' + encodeURIComponent(tuKhoa)
+                );
+
+                const ketQua = await response.json();
+
+                if (lanHienTai !== lanGoiY ||
+                    oNoiDung.value.trim() !== tuKhoa) {
+                    return;
+                }
+
+                if (!Array.isArray(ketQua) || ketQua.length === 0) {
+                    return;
+                }
+
+                ketQua.forEach(function (tenSanPham) {
+                    const nut = document.createElement('button');
+
+                    nut.type = 'button';
+                    nut.className = 'donggoiytimkiemai';
+
+                    const bieuTuong = document.createElement('i');
+                    bieuTuong.className = 'fa-solid fa-magnifying-glass';
+
+                    const noiDung = document.createElement('span');
+                    noiDung.textContent = tenSanPham;
+
+                    nut.appendChild(bieuTuong);
+                    nut.appendChild(noiDung);
+
+                    danhSachGoiY.appendChild(nut);
+                });
+
+                danhSachGoiY.hidden = false;
+
+            } catch (loi) {
+                console.error('Không tải được gợi ý tìm kiếm:', loi);
+            }
+        }, 250);
+    });
+
+    // Chọn một gợi ý
+    danhSachGoiY.addEventListener('click', function (e) {
+        const nut = e.target.closest('.donggoiytimkiemai');
+
+        if (!nut) {
+            return;
+        }
+
+        oNoiDung.value = nut.textContent.trim();
+        danhSachGoiY.hidden = true;
+        oNoiDung.focus();
+    });
+
+    // Ẩn gợi ý khi nhấn ra ngoài
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.khungnhaptimkiemai')) {
+            danhSachGoiY.hidden = true;
+        }
+    });
+
+    // Ẩn gợi ý khi nhấn Escape
+    oNoiDung.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            danhSachGoiY.hidden = true;
+        }
+    });
 
     // Hiển thị ảnh xem trước
     oAnh.addEventListener('change', function () {
@@ -145,6 +242,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         khuKetQua.hidden = false;
         trangThai.textContent = 'AI đang phân tích nhu cầu và tìm sản phẩm phù hợp...';
+        thanhChayAI.hidden = false;
         tieuChi.innerHTML = '';
         danhSach.innerHTML = '';
 
@@ -268,6 +366,7 @@ document.addEventListener('DOMContentLoaded', function () {
         } catch (loi) {
             trangThai.textContent = loi.message || 'Đã xảy ra lỗi khi tìm kiếm.';
         } finally {
+            thanhChayAI.hidden = true;
             nutTimKiem.disabled = false;
             nutTimKiem.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm';
         }

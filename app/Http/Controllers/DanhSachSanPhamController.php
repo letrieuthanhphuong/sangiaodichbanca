@@ -15,13 +15,6 @@ class DanhSachSanPhamController extends Controller
     // Số sản phẩm trên mỗi trang
     private const MOITRANG = 12;
 
-    // Mã độ khó nuôi và chữ hiển thị
-    private const DOKHO = [
-        'de' => 'Dễ nuôi',
-        'trungbinh' => 'Trung bình',
-        'kho' => 'Khó nuôi',
-    ];
-
     public function hienDanhSach(Request $yeucau)
     {
         //Dữ liệu cho cột lọc
@@ -66,11 +59,6 @@ class DanhSachSanPhamController extends Controller
         $idcuahang = $dscuahang->pluck('id_nhacungcap')->map(fn ($id) => (int) $id)->all();
         $cuahangchon = array_values(array_intersect($this->danhSachSo($yeucau->input('cuahang', [])), $idcuahang));
 
-        $dokhochon = array_values(array_intersect(
-            array_keys(self::DOKHO),
-            array_filter((array) $yeucau->input('dokho', []), 'is_string')
-        ));
-
         $giatu = $this->laSo($yeucau->input('giatu'));
         $giaden = $this->laSo($yeucau->input('giaden'));
         if ($giatu !== null && $giaden !== null && $giatu > $giaden) {
@@ -104,11 +92,6 @@ class DanhSachSanPhamController extends Controller
         }
         if ($giaden !== null) {
             $truyvan->where('gia', '<=', $giaden);
-        }
-        if ($dokhochon) {
-            $truyvan->whereHas('loaica', function ($q) use ($dokhochon) {
-                $q->whereIn('dokhonuoi', $dokhochon);
-            });
         }
 
         if ($sapxep === 'giatang') {
@@ -202,13 +185,6 @@ class DanhSachSanPhamController extends Controller
             ];
         }
 
-        foreach ($dokhochon as $ma) {
-            $dangloc[] = [
-                'nhan' => 'Độ khó: ' . self::DOKHO[$ma],
-                'url' => $bo(['dokho' => array_values(array_diff($dokhochon, [$ma]))]),
-            ];
-        }
-
         // Địa chỉ "xóa bộ lọc": bỏ hết điều kiện nhưng giữ từ khóa đang tìm
         $giulai = [];
         if ($tukhoa !== '') {
@@ -227,12 +203,10 @@ class DanhSachSanPhamController extends Controller
             $tieude = 'Tất cả sản phẩm';
         }
 
-        $dsdokho = self::DOKHO;
-
         return view('sanpham.danhsach', compact(
             'tieude', 'tong', 'phantrang', 'dangloc', 'urlxoaloc', 'tukhoa', 'sapxep',
             'dsdanhmuc', 'danhmucchon', 'giatu', 'giaden',
-            'dscuahang', 'cuahangchon', 'dsdokho', 'dokhochon'
+            'dscuahang', 'cuahangchon'
         ));
     }
     // Tính khoảng cách đường chim bay bằng công thức Haversine

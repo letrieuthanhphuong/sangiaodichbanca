@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('css/chitiet.css') }}">
     <link rel="stylesheet" href="{{ asset('css/thanhtoan.css') }}">
     <link rel="stylesheet" href="{{ asset('css/donhang.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/xacnhandangxuat.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
@@ -55,7 +56,10 @@
 
                         <form action="{{ route('dangxuat') }}" method="POST">
                             @csrf
-                            <button type="submit">Đăng xuất</button>
+                            <button type="button" class="nutchu"
+                                onclick="moXacNhanDangXuat()">
+                                Đăng xuất
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -308,6 +312,7 @@
         }
     });
 </script>
-
+@include('xacthuc.xacnhandangxuat')
 </body>
+
 </html>

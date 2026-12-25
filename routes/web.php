@@ -100,6 +100,8 @@ Route::get('/timkiemai', function () {
     return view('timkiemai');
 })->name('ai.trang');
 Route::post('/ai/guitinnhan', [TimKiemAIController::class, 'guiTinNhan'])->name('ai.guiTinNhan');
+// Gợi ý từ khóa tìm kiếm
+Route::get('/ai/goiytimkiem', [TimKiemAIController::class, 'goiYTimKiem'])->name('ai.goiYTimKiem');
 // Thanh toán
 Route::middleware('auth')->group(function () {
     Route::get('/thanhtoan', [ThanhToanController::class, 'hienThi'])->name('thanhtoan.hienthi');

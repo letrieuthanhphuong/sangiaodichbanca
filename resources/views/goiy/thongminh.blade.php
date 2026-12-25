@@ -41,7 +41,19 @@
     {{-- Danh sách gợi ý theo nhu cầu --}}
     @if ($danhSachGoiY->isEmpty())
 
-        @if ($danhSachCaNhanHoa->isEmpty())
+        @if ($khongPhuHopNuoiChung)
+            <div class="khongcogoiy">
+                <i class="fas fa-exclamation-circle fa-2x mb-3"></i>
+                <h5>Không tìm thấy loài cá phù hợp để nuôi chung</h5>
+                <p class="mb-0">
+                    Theo dữ liệu chăm sóc cá cảnh, các loài cá bạn lựa chọn
+                    chưa có thông tin xác nhận khả năng nuôi chung an toàn.
+                    Vì vậy, AquaMarket chưa đề xuất các loài cá này để nuôi chung
+                    nhằm hạn chế nguy cơ xung đột và gây thương tích cho cá.
+                </p>
+            </div>
+
+        @elseif ($danhSachCaNhanHoa->isEmpty())
             <div class="khongcogoiy">
                 <i class="fas fa-fish fa-3x mb-3"></i>
                 <h5>Chưa có gợi ý phù hợp</h5>
@@ -50,6 +62,7 @@
                     Bạn có thể khám phá thêm sản phẩm để hệ thống hiểu nhu cầu của mình.
                 </p>
             </div>
+
         @else
             <div class="khongcogoiy">
                 <p class="mb-0">
@@ -98,15 +111,35 @@
                                 {{ $loaiCa['tenkhoahoc'] }}
                             </div>
 
-                            <div class="diemgoiy">
-                                <i class="fas fa-star me-1"></i>
-                                Điểm phù hợp: {{ number_format($loaiCa['diem'], 1) }}
-                            </div>
-
                             <ul class="lydogoiy">
-                                @foreach ($loaiCa['lydo'] as $lyDo)
-                                    <li>{{ $lyDo }}</li>
-                                @endforeach
+                                <li>
+                                    <strong>Điểm phù hợp:</strong>
+                                    {{ number_format($loaiCa['diem'], 1) }}/100
+                                </li>
+                                <li>
+                                    <strong>Độ khó chăm sóc:</strong>
+                                    {{ $loaiCa['thongtin']['dokhonuoi'] }}
+                                </li>
+                                <li>
+                                    <strong>Kích thước trưởng thành:</strong>
+                                    {{ $loaiCa['thongtin']['kichthuoctruongthanh'] }}
+                                </li>
+                                <li>
+                                    <strong>Môi trường sống:</strong>
+                                    {{ $loaiCa['thongtin']['moitruongsong'] }}
+                                </li>
+                                <li>
+                                    <strong>Nhiệt độ:</strong>
+                                    {{ $loaiCa['thongtin']['nhietdo'] }}
+                                </li>
+                                <li>
+                                    <strong>Độ pH:</strong>
+                                    {{ $loaiCa['thongtin']['ph'] }}
+                                </li>
+                                <li>
+                                    <strong>Khả năng nuôi chung:</strong>
+                                    {{ $loaiCa['thongtin']['khanangnuoichung'] }}
+                                </li>
                             </ul>
 
                             <button type="button"
@@ -193,13 +226,9 @@
 
         <h4 class="goiytieude">
             <i class="fas fa-user-check me-2"></i>
-            Cá nhân hóa dành riêng cho bạn
-        </h4>
-
-        <p>
-            Những loài cá được đề xuất dựa trên sở thích,
+            Đề xuất dựa trên sở thích,
             lịch sử xem, tìm kiếm và mua hàng của bạn.
-        </p>
+        </h4>
 
         {{-- Thẻ loài cá cá nhân hóa --}}
         <div class="row g-4">
@@ -233,16 +262,35 @@
                                 {{ $loaiCa['tenkhoahoc'] }}
                             </div>
 
-                            <div class="diemgoiy">
-                                <i class="fas fa-star me-1"></i>
-                                Điểm cá nhân hóa:
-                                {{ number_format($loaiCa['diem'], 1) }}
-                            </div>
-
                             <ul class="lydogoiy">
-                                @foreach ($loaiCa['lydo'] as $lyDo)
-                                    <li>{{ $lyDo }}</li>
-                                @endforeach
+                                <li>
+                                    <strong>Điểm phù hợp:</strong>
+                                    {{ number_format($loaiCa['diem'], 1) }}/100
+                                </li>
+                                <li>
+                                    <strong>Độ khó chăm sóc:</strong>
+                                    {{ $loaiCa['thongtin']['dokhonuoi'] }}
+                                </li>
+                                <li>
+                                    <strong>Kích thước trưởng thành:</strong>
+                                    {{ $loaiCa['thongtin']['kichthuoctruongthanh'] }}
+                                </li>
+                                <li>
+                                    <strong>Môi trường sống:</strong>
+                                    {{ $loaiCa['thongtin']['moitruongsong'] }}
+                                </li>
+                                <li>
+                                    <strong>Nhiệt độ:</strong>
+                                    {{ $loaiCa['thongtin']['nhietdo'] }}
+                                </li>
+                                <li>
+                                    <strong>Độ pH:</strong>
+                                    {{ $loaiCa['thongtin']['ph'] }}
+                                </li>
+                                <li>
+                                    <strong>Khả năng nuôi chung:</strong>
+                                    {{ $loaiCa['thongtin']['khanangnuoichung'] }}
+                                </li>
                             </ul>
 
                             <button type="button"

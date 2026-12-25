@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use App\Models\SanPham;
 use App\Models\DanhMuc;
-
+use App\Services\DocxNguyenTacAI;
 /**
  * Tìm kiếm thông minh AquaMarket.
  * Mỗi lần khách nhập là MỘT lần tìm kiếm độc lập (không còn lịch sử trò chuyện):
@@ -356,6 +356,28 @@ class TimKiemAIController extends Controller
                 : 'Khách không nhập chữ, chỉ gửi một hình ảnh. Hãy nhận diện nội dung ảnh và tìm sản phẩm tương tự.';
 
             $cauHienThi = $cauTimKiem !== '' ? $cauTimKiem : '(khách gửi hình ảnh)';
+            // Đọc các phần kiến thức cần thiết từ tài liệu Word
+            $kienThucPhanTich = '';
+            $kienThucDanhGia = '';
+
+            try {
+                $docAI = app(DocxNguyenTacAI::class);
+
+                // Kiến thức phục vụ phân tích yêu cầu tìm kiếm
+                $kienThucPhanTich = $docAI->layNoiDungTheoPhan([
+                    1, 2, 3, 4, 5, 14, 25
+                ]);
+
+                // Kiến thức phục vụ đánh giá mức độ phù hợp của sản phẩm
+                $kienThucDanhGia = $docAI->layNoiDungTheoPhan([
+                    1, 4, 5, 14, 15, 21, 22, 23, 24, 25, 26
+                ]);
+
+            } catch (\Throwable $e) {
+                Log::warning('Không đọc được kiến thức AI từ Word', [
+                    'message' => $e->getMessage(),
+                ]);
+            }
 
             // 1. Danh mục thực tế
             $danhMucs = DanhMuc::orderBy('id_danhmuc')
@@ -370,6 +392,7 @@ class TimKiemAIController extends Controller
 
             // 2. Giai đoạn 1: Gemini phân tích câu tìm kiếm thành tiêu chí
             $huongDan = '
+            
             Bạn là bộ máy tìm kiếm thông minh của sàn cá cảnh AquaMarket.
 
             Khách nhập một câu mô tả tự nhiên. Việc của bạn là chuyển câu đó
@@ -406,6 +429,9 @@ class TimKiemAIController extends Controller
             - cauhoilamro: chỉ điền khi câu quá mơ hồ để tìm (vd chỉ có
               "cho tôi cái gì đó"), tối đa một câu hỏi ngắn; còn lại để chuỗi rỗng.
             ';
+
+            // Bổ sung kiến thức từ tài liệu Word
+            $huongDan .= "\n\nKIẾN THỨC AQUAMARKET:\n" . $kienThucPhanTich;
 
             $huongDan .= "\nDanh mục hiện có:\n"
                 . json_encode($danhMucChoAI, JSON_UNESCAPED_UNICODE);
@@ -592,6 +618,9 @@ class TimKiemAIController extends Controller
                 - tomtat: một câu ngắn tóm tắt kết quả (không chào hỏi, không hỏi lại).
                 - Nếu không sản phẩm nào phù hợp, trả goiy rỗng và nói rõ trong tomtat.
                 ';
+                // Bổ sung kiến thức từ tài liệu Word
+                $huongDanDanhGia .= "\n\nKIẾN THỨC AQUAMARKET:\n"
+                    . $kienThucDanhGia;
 
                 $noiDungDanhGia = 'CÂU KHÁCH NHẬP:' . "\n" . $cauHienThi
                     . "\n\nNHU CẦU ĐÃ PHÂN TÍCH:\n" . ($phanTich['tomtatnhucau'] ?? '')
@@ -718,5 +747,25 @@ class TimKiemAIController extends Controller
                 'traloi' => 'Tìm kiếm AI đang gặp sự cố. Bạn thử lại sau nhé!',
             ], 500);
         }
+    }
+
+    public function goiYTimKiem(Request $request)
+    {
+        $tuKhoa = trim((string) $request->query('tuKhoa', ''));
+
+        if (mb_strlen($tuKhoa) < 2) {
+            return response()->json([]);
+        }
+
+        $goiY = SanPham::hienThi()
+            ->where('soluongton', '>', 0)
+            ->where('tensanpham', 'LIKE', '%' . $tuKhoa . '%')
+            ->select('tensanpham')
+            ->distinct()
+            ->orderBy('tensanpham')
+            ->limit(8)
+            ->pluck('tensanpham');
+
+        return response()->json($goiY);
     }
 }
