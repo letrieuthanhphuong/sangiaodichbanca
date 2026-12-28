@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('css/bangdieukhien.css') }}">
     <link rel="stylesheet" href="{{ asset('css/quanlydonhangncc.css') }}">
     <link rel="stylesheet" href="{{ asset('css/xacnhandangxuat.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 <div class="khungbangdieukhien">
@@ -50,7 +51,7 @@
         setTimeout(function () {
             o.style.opacity = '0';
             setTimeout(function () { o.remove(); }, 400);
-        }, 3000);
+        }, 5000);
     });
 </script>
 @include('xacthuc.xacnhandangxuat')

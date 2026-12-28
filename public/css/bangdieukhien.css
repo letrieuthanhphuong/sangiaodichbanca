@@ -201,3 +201,348 @@
     color: #fff;
     font-weight: 700;
 }
+
+
+/*BIỂU ĐỒ DOANH THU NHÀ CUNG CẤP */
+
+.khungbieudo {
+    background: var(--mauthe);
+    border: 1px solid var(--mauvien);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 28px;
+}
+
+.dautrangbieudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.bieudomota {
+    margin: 5px 0 0;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.dieukhienbieudo {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chonbieudo {
+    background: #0b1426;
+    color: #e2e8f0;
+    border: 1px solid var(--mauvien);
+    border-radius: 8px;
+    padding: 9px 12px;
+    outline: none;
+    min-width: 125px;
+}
+
+.chonbieudo:focus {
+    border-color: var(--mauxanh);
+}
+
+.chonbieudo option {
+    background: #111d36;
+    color: #fff;
+}
+
+.thongbaobieudo {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.bieudoanhthu {
+    height: 310px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 15px 5px 5px;
+    border-bottom: 1px solid var(--mauvien);
+}
+
+.cotbieudo {
+    flex: 1;
+    min-width: 55px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.giatribieudo {
+    color: #94a3b8;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.thanhtbieudo {
+    width: 65%;
+    min-width: 18px;
+    max-width: 48px;
+    min-height: 2px;
+    border: none;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, #22d3ee, #0891b2);
+    cursor: pointer;
+    transition: height 0.3s ease, filter 0.2s ease;
+}
+
+.thanhtbieudo:hover {
+    filter: brightness(1.3);
+}
+
+.nhanbieudo {
+    color: #cbd5e1;
+    font-size: 11px;
+    white-space: nowrap;
+    min-height: 18px;
+}
+
+/*POPUP CHI TIẾT DOANH THU */
+
+.nenpopupdoanhthu {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+}
+
+.doanhthupopup {
+    width: 100%;
+    max-width: 760px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #111d36;
+    border: 1px solid var(--mauvien);
+    border-radius: 14px;
+    padding: 24px;
+    color: #e2e8f0;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.dautrangpopup {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.dautrangpopup h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #fff;
+}
+
+.dautrangpopup p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.nutdongpopup {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--mauvien);
+    border-radius: 8px;
+    background: #0b1426;
+    color: #fff;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nutdongpopup:hover {
+    background: #263752;
+}
+
+.tongdoanhthupopup {
+    background: #0b1426;
+    border: 1px solid var(--mauvien);
+    border-left: 4px solid var(--maucam);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 25px;
+}
+
+.tongdoanhthupopup small {
+    display: block;
+    color: #94a3b8;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.tongdoanhthupopup strong {
+    color: var(--maucam);
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.tieudesanphambanchay {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.bangchitietdoanhthu {
+    overflow-x: auto;
+}
+
+.bangchitietdoanhthu .bang {
+    width: 100%;
+    min-width: 480px;
+}
+
+.bangchitietdoanhthu .bang th {
+    white-space: nowrap;
+}
+
+.bangchitietdoanhthu .bang td {
+    vertical-align: middle;
+}
+
+/*RESPONSIVE BIỂU ĐỒ */
+
+@media (max-width: 768px) {
+    .khungbieudo {
+        padding: 15px;
+    }
+
+    .dautrangbieudo {
+        align-items: flex-start;
+    }
+
+    .dieukhienbieudo {
+        width: 100%;
+    }
+
+    .chonbieudo {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .bieudoanhthu {
+        height: 260px;
+        gap: 8px;
+    }
+
+    .cotbieudo {
+        min-width: 52px;
+    }
+
+    .doanhthupopup {
+        padding: 17px;
+    }
+
+    .tongdoanhthupopup strong {
+        font-size: 21px;
+    }
+}
+/* Popup thống kê đơn hàng */
+.nenpopupdonhang {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.65);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.nenpopupdonhang.hien {
+    display: flex;
+}
+
+.donhangpopup {
+    width: 100%;
+    max-width: 520px;
+    background: #111d36;
+    color: #ffffff;
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+}
+
+.donhangpopup h5 {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.donhangpopup .btn-close {
+    filter: invert(1);
+}
+
+.bieudodonhang {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    margin: 10px auto 20px;
+}
+
+.chuthichdonhang {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.chuthichdonhang > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chuthichdonhang strong {
+    margin-left: auto;
+    font-size: 16px;
+}
+
+.mausacdonhang {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.mausacdonhang.hoanthanh {
+    background: #22c55e;
+}
+
+.mausacdonhang.dahuy {
+    background: #ef4444;
+}
+
+.mausacdonhang.choxuly {
+    background: #f59e0b;
+}
+
+@media (max-width: 576px) {
+    .donhangpopup {
+        padding: 18px;
+    }
+
+    .bieudodonhang {
+        height: 250px;
+    }
+}

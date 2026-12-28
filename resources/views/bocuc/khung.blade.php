@@ -210,7 +210,7 @@
             setTimeout(function () {
                 thongbao.remove();
             }, 400);
-        }, 2000);
+        }, 5000);
     });
 
     document.addEventListener('DOMContentLoaded', function () {

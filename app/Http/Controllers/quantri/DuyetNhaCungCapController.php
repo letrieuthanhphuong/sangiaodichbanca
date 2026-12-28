@@ -116,6 +116,10 @@ class DuyetNhaCungCapController extends Controller
             'ngayduyet' => now(),
         ]);
 
+        $nhacungcap->nguoidung()->update([
+            'vaitro' => 'nhacungcap',
+        ]);
+
         return back()->with('thongbao', [
             'loai' => 'thanhcong',
             'tieude' => 'Đã duyệt',
@@ -155,6 +159,7 @@ class DuyetNhaCungCapController extends Controller
             'id_quantri' => $yeucau->user()->id_nguoidung,
             'ngayduyet' => now(),
         ]);
+        
 
         return back()->with('thongbao', [
             'loai' => 'thongtin',

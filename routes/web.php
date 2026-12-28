@@ -7,6 +7,7 @@ use App\Http\Controllers\QuanTri\TongQuanController;
 use App\Http\Controllers\QuanTri\DuyetNhaCungCapController;
 use App\Http\Controllers\QuanTri\DuyetSanPhamController;
 use App\Http\Controllers\QuanTri\QuanLyDonHangController;
+use App\Http\Controllers\QuanTri\QuanLyTaiKhoanController;
 use App\Http\Controllers\NhaCungCap\BangDieuKhienController;
 use App\Http\Controllers\NhaCungCap\SanPhamController;
 use App\Http\Controllers\NhaCungCap\DonHangNCCController;
@@ -49,8 +50,8 @@ Route::post('/dangxuat', [XacThucController::class, 'dangXuat'])->middleware('au
 //Xem sản phẩm 
 Route::get('/sanpham', [DanhSachSanPhamController::class, 'hienDanhSach'])->name('sanpham.danhsach');
 Route::get('/sanpham/{id}', [ChiTietSanPhamController::class, 'hienChiTiet'])->whereNumber('id')->name('sanpham.chitiet');
-// Gợi ý thông minh dành cho khách hàng
-Route::middleware(['auth', 'vaitro:khachhang'])->group(function () {
+// Gợi ý thông minh 
+Route::middleware(['auth'])->group(function () {
     Route::get('/goiythongminh', [GoiYSanPhamController::class, 'hienThi'])->name('goiy.thongminh');
 });
 // Khu vực quản trị viên 
@@ -61,6 +62,7 @@ Route::middleware(['auth', 'vaitro:khachhang'])->group(function () {
     Route::post('/nhacungcap/{nhacungcap}/kiemtra', [DuyetNhaCungCapController::class, 'capNhatKiemTra'])->name('quantri.nhacungcap.kiemtra');
     Route::post('/nhacungcap/{nhacungcap}/duyet', [DuyetNhaCungCapController::class, 'duyet'])->name('quantri.nhacungcap.duyet');
     Route::post('/nhacungcap/{nhacungcap}/tuchoi', [DuyetNhaCungCapController::class, 'tuChoi'])->name('quantri.nhacungcap.tuchoi');
+    
     Route::get('/sanpham', [DuyetSanPhamController::class, 'danhSach'])->name('quantri.sanpham');
     Route::post('/sanpham/{sanpham}/kiemtra', [DuyetSanPhamController::class, 'capNhatKiemTra'])->name('quantri.sanpham.kiemtra');
     Route::post('/sanpham/{sanpham}/duyet', [DuyetSanPhamController::class, 'duyet'])->name('quantri.sanpham.duyet');
@@ -68,11 +70,15 @@ Route::middleware(['auth', 'vaitro:khachhang'])->group(function () {
 
     Route::get('/donhang', [QuanLyDonHangController::class, 'danhSach'])->name('quantri.donhang');
     Route::post('/donhang/{id}/hoantien', [QuanLyDonHangController::class, 'hoanTien'])->name('quantri.donhang.hoantien');
+    Route::get('/taikhoan', [QuanLyTaiKhoanController::class, 'danhSach'])->name('quantri.taikhoan');
+    Route::post('/taikhoan/{nguoidung}/trangthai', [QuanLyTaiKhoanController::class, 'doiTrangThai'])->name('quantri.taikhoan.trangthai');
 });
 
 //Khu vực nhà cung cấp 
     Route::middleware(['auth', 'nhacungcap'])->prefix('nhacungcap')->group(function () {
     Route::get('/', [BangDieuKhienController::class, 'tongQuan'])->name('nhacungcap.tongquan');
+    Route::get('/doanhthu', [BangDieuKhienController::class, 'duLieuBieuDo'])->name('nhacungcap.doanhthu');
+    Route::get('/doanhthu/chitiet', [BangDieuKhienController::class, 'chiTietDoanhThu'])->name('nhacungcap.doanhthu.chitiet');
 
     Route::get('/sanpham', [SanPhamController::class, 'danhSach'])->name('nhacungcap.sanpham');
     Route::get('/sanpham/them', [SanPhamController::class, 'them'])->name('nhacungcap.sanpham.them');

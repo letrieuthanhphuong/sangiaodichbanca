@@ -51,7 +51,7 @@
         setTimeout(function () {
             o.style.opacity = '0';
             setTimeout(function () { o.remove(); }, 400);
-        }, 3000);
+        }, 5000);
     });
 </script>
 @include('xacthuc.xacnhandangxuat')

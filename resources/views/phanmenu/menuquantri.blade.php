@@ -21,7 +21,9 @@
         @endif
     </a>
 
-    <span class="menusapco">Quản lý người dùng</span>
+    <a href="{{ route('quantri.taikhoan') }}"
+        class="{{ request()->routeIs('quantri.taikhoan*') ? 'dangchon' : '' }}">Quản lý tài khoản
+    </a>
     <a href="{{ route('quantri.donhang') }}"
         class="{{ request()->routeIs('quantri.donhang') ? 'dangchon' : '' }}">Đơn hàng
     </a>
